@@ -1,0 +1,39 @@
+name: Notifica serale
+
+on:
+  schedule:
+    # 20:00 e 21:00 UTC = 22:00 in Italia con ora legale e con ora solare.
+    # Lo script invia solo una delle due. GitHub può ritardare l'avvio di qualche minuto.
+    - cron: '0 20 * * *'
+    - cron: '0 21 * * *'
+  workflow_dispatch: # pulsante "Run workflow" per una prova immediata
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  invia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installa web-push
+        working-directory: push
+        run: npm install --no-save --no-audit --no-fund web-push@3
+      - name: Invia la notifica
+        run: node push/invia.js
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          SCHEDULE: ${{ github.event.schedule }}
+      # GitHub sospende le esecuzioni programmate dopo 60 giorni senza modifiche al repository:
+      # questa chiamata le tiene attive.
+      - name: Tieni attiva la notifica
+        if: github.event_name == 'schedule'
+        continue-on-error: true
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/notifica.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

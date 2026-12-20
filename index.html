@@ -151,7 +151,14 @@ select{width:100%;height:44px;border-radius:12px;background:#22252a;color:var(--
 .sb img{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;display:block;margin-top:12px}
 .btns .lbtn{flex:1;height:56px;border-radius:99px;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:#111;border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px;z-index:20;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.tabs button{width:80px}
+.tabs button{width:auto;flex:1;font-size:10.5px}
+.tabs{padding-left:4px;padding-right:4px}
+.stats.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slb{display:flex;gap:8px;margin-top:10px}.slb button{flex:1;height:48px;border-radius:99px;font-weight:600}
+.sep{height:1px;background:var(--line);margin:8px 0}
+.code{font:12px/1.4 ui-monospace,Menlo,monospace;min-height:90px;color:#c6c9cc}
+.lnk{display:flex;align-items:center;justify-content:center;height:56px;border-radius:99px;flex:1;font-weight:600;font-size:16px;color:var(--ink);text-decoration:none}
+.steps{margin:0 0 12px;padding-left:20px;font-size:14px;color:#c6c9cc}.steps li{margin:4px 0}
 </style>
 
 <div id="app"><div class="w"><p class="eye">Caricamento</p><h1 class="t1">Allenamento</h1></div></div>
@@ -353,7 +360,7 @@ const CHIPS=[['A','Gambe A'],['BR','Braccia'],['B','Gambe B'],['BU','Busto'],['A
 /* ---------- stato ---------- */
 const store={get(k,d){try{const v=localStorage.getItem('sp.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sp.'+k,JSON.stringify(v))}catch(e){}}};
 let S,hist,kgs,run,tab='today',pick=null,sheet=null,confirmX=false,confirmDel=false;
-let pesi,umori,foto={},wr='3M',moodDay=null,photoSheet=null,confirmPh=false,cmp={p:'fronte'};
+let pesi,umori,foto={},wr='3M',moodDay=null,photoSheet=null,confirmPh=false,cmp={p:'fronte'},calMode='v',slDraft=null;
 const app=document.getElementById('app');
 
 function build(key){const w=W[key],st=[];let b=0;
@@ -369,7 +376,7 @@ const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate(
 const save=()=>store.set('run',run);
 
 /* ---------- viste ---------- */
-const tabsHTML=()=>`<nav class="tabs">${[['today','Oggi'],['prog','Progressi'],['hist','Storico'],['set','Impostazioni']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><i></i>${l}</button>`).join('')}</nav>`;
+const tabsHTML=()=>`<nav class="tabs">${[['today','Oggi'],['prog','Progressi'],['prod','Produttività'],['hist','Storico'],['set','Impostazioni']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><i></i>${l}</button>`).join('')}</nav>`;
 function rowHTML(e,right,sm){return`<li><button class="row" data-ex="${e}"><svg class="th" viewBox="30 40 250 250" data-fit="1" data-still="${e}"></svg><span class="nm">${EX[e].n}${sm?`<small>${sm}</small>`:''}</span><b>${right}</b></button></li>`}
 function vToday(){
   const dk=SCHED[new Date().getDay()],key=pick||todayKey(),w=W[key];
@@ -378,7 +385,7 @@ function vToday(){
   let list=w.it.map(it=>rowHTML(it.e,setsTxt(it)+(it.side?`<br><small class="mute">${it.side}</small>`:''),it.no)).join('');
   if(w.abs)list+=`<li><h3>Circuito addome · 3 giri, 90 s tra un giro e l'altro</h3></li>`+ABS.map(a=>rowHTML(a.e,a.r+(a.side?`<br><small class="mute">${a.side}</small>`:''),a.no)).join('');
   const eye=pick&&pick!==todayKey()?`${DAYS[new Date().getDay()]} · seduta scelta da te`:`${DAYS[new Date().getDay()]} · ${dk?'seduta di oggi':'giorno di riposo'}`;
-  return`<div class="w"><p class="eye">${eye}</p>${moodCard()}
+  return`<div class="w"><p class="eye">${eye}</p>${sleepCard()}${moodCard()}
   <section class="hero"><div class="num"><span class="big">${mins(key)}</span><span class="unit">minuti</span></div><svg class="fig" viewBox="0 0 300 300" data-fit="1" data-ex="${first}" data-glow="0" aria-label="Animazione ${EX[first].n}"></svg></section>
   <h1 class="t1">${w.n}</h1><p class="sub">${w.sub}</p>
   ${dk==='BU'&&!S.physio&&!pick?`<p class="warn">Il busto leggero resta bloccato finché il fisioterapista non ti dà l'ok. Oggi fai solo il circuito addome. Quando hai il via libera attivalo in Impostazioni.</p>`:''}
@@ -401,6 +408,7 @@ function vSet(){
   <div class="set"><button class="sw ${S.physio?'on':''}" id="phys"><span><h3>Ok del fisioterapista</h3><p>Sblocca il busto leggero del venerdì (chest press, row, lat machine)</p></span><i></i></button></div>
   <div class="set"><h3>Recupero tra le serie</h3><p>Da scheda 60–90 s</p>${seg('rs',[60,75,90])}</div>
   <div class="set"><h3>Recupero tra gli esercizi</h3><p>Da scheda 120–150 s</p>${seg('re',[120,135,150])}</div>
+  ${notifCard()}
   <div class="set"><h3>Backup</h3><p>Allenamenti, carichi, peso, umore e foto restano solo su questo telefono. Se togli l'app dalla schermata Home li perdi: ogni tanto esporta un backup e salvalo in File o su iCloud Drive.</p>
    <div class="btns" style="margin-top:0"><button class="b2" id="exp">Esporta</button><label class="b2 lbtn">Importa<input type="file" id="imp" accept="application/json,.json"></label></div></div>
   <div class="set"><h3>Storico allenamenti e carichi</h3><p>Cancella le sedute fatte e i kg salvati per ogni esercizio. Peso, umore e foto restano.</p>
@@ -453,7 +461,7 @@ function toast(m){const d=document.createElement('div');d.className='toast';d.se
 
 const moodBtns=(cur,k)=>`<div class="moods">${MOOD.map((l,i)=>`<button data-mood="${i+1}" data-mk="${k}" class="${cur===i+1?'on':''}" aria-pressed="${cur===i+1}"><i style="background:${MC[i]}"></i>${l}</button>`).join('')}</div>`;
 function moodCard(){const k=dk(Date.now());if(new Date().getHours()<18||umori[k]?.v)return'';
-  return`<div class="set" style="margin:0 0 18px"><h3>Fine giornata: com'è andata oggi?</h3><p>Un tocco e lo salvi. Una nota la puoi aggiungere in Progressi.</p>${moodBtns(null,k)}</div>`}
+  return`<div class="set" style="margin:0 0 18px"><h3>Fine giornata: com'è andata oggi?</h3><p>Un tocco e lo salvi. Video e note li segni in Produttività.</p>${moodBtns(null,k)}</div>`}
 
 /* grafico del peso */
 const CW=340,CH=180;let CS=null;
@@ -484,17 +492,63 @@ function bindChart(){const svg=document.getElementById('wch');if(!svg||!CS)retur
   const hide=()=>{cx.style.display=cd.style.display=tip.style.display='none'};
   svg.addEventListener('pointerdown',show);svg.addEventListener('pointermove',show);svg.addEventListener('pointerleave',hide);svg.addEventListener('pointercancel',hide)}
 
-function moodSection(){const today=dk(Date.now()),k=moodDay||today,m=umori[k]||{},trained=new Set(hist.map(h=>dk(h.d)));
-  const now=new Date();now.setHours(0,0,0,0);const start=new Date(now);start.setDate(start.getDate()-((start.getDay()+6)%7)-21);
+const cap=x=>x[0].toUpperCase()+x.slice(1);
+const tog=(f,label,on,k)=>`<button class="sw ${on?'on':''}" data-tog="${f}" data-mk="${k}" aria-pressed="${!!on}"><span><h3 style="margin:0">${label}</h3></span><i></i></button>`;
+function setDay(k,ch){const m={...(umori[k]||{}),...ch};for(const f of ['v','n','r','e','s'])if(!m[f])delete m[f];if(Object.keys(m).length)umori[k]=m;else delete umori[k];store.set('umore',umori)}
+const fmin=m=>`${Math.floor(m/60)} h${m%60?' '+pad2(Math.round(m%60)):''}`;
+const slBin=m=>m<300?0:m<360?1:m<420?2:m<480?3:4;
+function slDef(k){const v=umori[k]?.s;if(v)return v;const ks=Object.keys(umori).filter(x=>umori[x].s).sort();return ks.length?Math.round(umori[ks[ks.length-1]].s/15)*15:450}
+function sleepBox(k,title,p){const rec=umori[k]?.s,v=slDraft&&slDraft.k===k?slDraft.v:slDef(k);
+  return`<div class="set" style="${p}"><h3 style="margin-bottom:6px">${title}</h3>${rec&&!(slDraft&&slDraft.k===k)?`<p style="margin:0 0 4px">Segnato: <b style="color:var(--ink)">${fmin(rec)}</b>. Usa − e + per cambiarlo.</p>`:''}
+  <div class="kg"><button data-sl="-15" data-mk="${k}" aria-label="15 minuti in meno">−</button><span>${fmin(v)}<small>${rec?'di sonno':'scegli e salva'}</small></span><button data-sl="15" data-mk="${k}" aria-label="15 minuti in più">+</button></div>
+  <div class="slb"><button class="b1" data-slsave="${k}">${rec?'Aggiorna':'Salva'}</button>${rec?`<button class="b2" data-sldel="${k}">Togli</button>`:''}</div></div>`}
+function sleepCard(){const k=dk(Date.now());if(umori[k]?.s)return'';return sleepBox(k,'Quanto hai dormito stanotte?','margin:0 0 18px')}
+function vProd(){const today=dk(Date.now()),k=moodDay||today,m=umori[k]||{};
+  const now=new Date();now.setHours(0,0,0,0);const ws=weekStart(),days=Math.round((now.getTime()-ws)/864e5)+1;
+  const wk=Object.keys(umori).filter(x=>kt(x)>=ws&&kt(x)<=now.getTime()),nR=wk.filter(x=>umori[x].r).length,nE=wk.filter(x=>umori[x].e).length;
+  const l7=Object.keys(umori).filter(x=>kt(x)>now.getTime()-7*864e5&&umori[x].v).map(x=>umori[x].v),avg=l7.length?l7.reduce((a,b)=>a+b,0)/l7.length:0;
+  const s7=Object.keys(umori).filter(x=>kt(x)>now.getTime()-7*864e5&&umori[x].s).map(x=>umori[x].s),savg=s7.length?s7.reduce((a,b)=>a+b,0)/s7.length:0;
+  const start=new Date(now);start.setDate(start.getDate()-((start.getDay()+6)%7)-21);
   let cells='';for(let i=0;i<28;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=dk(d);
     if(d>now){cells+='<i></i>';continue}
-    const v=umori[key]?.v;cells+=`<button data-day="${key}" class="${v?'':'e'}${key===k?' sel':''}${trained.has(key)?' tr':''}" style="${v?`background:${MC[v-1]};color:${v>=3?'#111':'var(--ink)'}`:''}" aria-label="${fd(d)}${v?': '+MOOD[v-1]:''}${trained.has(key)?', allenamento':''}">${d.getDate()}</button>`}
-  const l7=Object.keys(umori).filter(x=>kt(x)>now.getTime()-7*864e5&&umori[x].v).map(x=>umori[x].v),avg=l7.length?l7.reduce((a,b)=>a+b,0)/l7.length:0;
-  return`<p class="sub">${avg?`Media degli ultimi 7 giorni: <b style="color:var(--ink)">${MOOD[Math.round(avg)-1]}</b> (${avg.toLocaleString('it-IT',{maximumFractionDigits:1})} su 5)`:'Segnalo ogni sera: ci vuole un secondo.'}</p>
-  <div class="set" style="margin-top:14px"><h3 style="margin-bottom:10px">${k===today?'Oggi':new Date(kt(k)).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}</h3>${moodBtns(m.v,k)}
-  <textarea id="moodNote" data-mk="${k}" placeholder="Una riga sulla giornata (facoltativa)" aria-label="Nota sulla giornata">${esc(m.n||'')}</textarea></div>
+    const u=umori[key]||{},v=u.v;let st='',cl='';
+    if(calMode==='v'){if(v)st=`background:${MC[v-1]};color:${v>=3?'#111':'var(--ink)'}`;else cl='e'}
+    else if(calMode==='s'){if(u.s){const b=slBin(u.s);st=`background:${MC[b]};color:${b>=2?'#111':'var(--ink)'}`}else cl='e'}
+    else{if(u[calMode])st='background:var(--lime);color:#111';else cl='e'}
+    cells+=`<button data-day="${key}" class="${cl}${key===k?' sel':''}" style="${st}" aria-label="${fd(d)}: sonno ${u.s?fmin(u.s):'non segnato'}, umore ${v?MOOD[v-1]:'non segnato'}, video registrato ${u.r?'sì':'no'}, video editato ${u.e?'sì':'no'}">${d.getDate()}</button>`}
+  const leg=calMode==='v'?'Il colore va da Pessimo (scuro) a Ottimo (verde acceso). Vuoto: non segnato.':calMode==='s'?'Più è acceso, più hai dormito: meno di 5 h, 5–6 h, 6–7 h, 7–8 h, 8 h o più. Vuoto: non segnato.':`Pieno: ${calMode==='r'?'video registrato':'video editato'}. Vuoto: no.`;
+  return`<div class="w"><p class="eye">Produttività</p><h1 class="t1">${k===today?'Oggi':cap(new Date(kt(k)).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</h1>
+  ${k===today?'':'<p class="sub">Stai modificando un giorno passato. Tocca oggi nel calendario per tornare.</p>'}
+  ${sleepBox(k,k===today?'Sonno di stanotte':'Sonno della notte prima','margin-top:16px')}
+  <div class="set" style="margin-top:10px"><h3 style="margin-bottom:10px">Umore</h3>${moodBtns(m.v,k)}<p style="margin:10px 0 0;font-size:13px">Tocca di nuovo un umore per toglierlo.</p></div>
+  <div class="set" style="margin-top:10px">${tog('r','Video registrato per i social',m.r,k)}<div class="sep"></div>${tog('e','Video editato',m.e,k)}</div>
+  <textarea id="moodNote" data-mk="${k}" placeholder="Una riga sulla giornata (facoltativa)" aria-label="Nota sulla giornata">${esc(m.n||'')}</textarea>
+  <div class="stats s2"><div><b>${savg?fmin(Math.round(savg/5)*5):'—'}</b><span>sonno medio, ultime 7 notti</span></div><div><b>${nR}<small class="mute" style="font-size:13px">/${days}</small></b><span>giorni con video registrati questa settimana</span></div><div><b>${nE}<small class="mute" style="font-size:13px">/${days}</small></b><span>giorni con video editati questa settimana</span></div><div><b>${avg?avg.toLocaleString('it-IT',{maximumFractionDigits:1}):'—'}</b><span>umore medio su 5, ultimi 7 giorni</span></div></div>
+  <section class="sec"><h2>Ultime 4 settimane</h2>
+  <div class="rng">${[['s','Sonno'],['v','Umore'],['r','Registrato'],['e','Editato']].map(([c,l])=>`<button data-cal="${c}" class="${calMode===c?'on':''}">${l}</button>`).join('')}</div>
   <div class="cal">${['L','M','M','G','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${cells}</div>
-  <p class="note">Tocca un giorno per vedere o cambiare l'umore. Il puntino indica che quel giorno ti sei allenato.</p>`}
+  <p class="note">${leg} Tocca un giorno per vederlo o modificarlo.</p></section>
+  </div>${tabsHTML()}`}
+
+/* notifica serale */
+const VAPID='BPBjz7bEgzHP1v6qrAc-ezlthSL3XAR1CK2o9jEaoABffZJoG-yLYUbRpTjMj10-q2tmk8mr3sHB1tGBx7YPQZI',SECRETS_URL='https://github.com/PyrexHub/AllenamentoX/settings/secrets/actions/new';
+const b64u=x=>{const b=atob((x+'='.repeat((4-x.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+function notifCard(){
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))
+    return`<div class="set"><h3>Notifica delle 22</h3><p>Per attivarla apri l'app dall'icona sulla schermata Home (serve iOS 16.4 o successivo).</p></div>`;
+  const sub=store.get('push',null);
+  if(!sub)return`<div class="set"><h3>Notifica delle 22</h3><p>Ogni sera alle 22 ti ricorda di segnare umore e video della giornata.</p><button class="b1" style="width:100%;height:52px;border-radius:99px;font-weight:600" id="pushOn">Attiva la notifica</button></div>`;
+  return`<div class="set"><h3>Notifica delle 22</h3><p>Attiva su questo telefono. Ultimo passaggio, da fare una volta sola: dai a GitHub l'indirizzo del tuo telefono.</p>
+  <ol class="steps"><li>Tocca <b>Copia codice</b>.</li><li>Tocca <b>Apri GitHub</b>. In <b>Name</b> scrivi <b>PUSH_SUBSCRIPTION</b>, in <b>Secret</b> incolla il codice, poi <b>Add secret</b>.</li></ol>
+  <textarea class="code" readonly aria-label="Codice notifiche">${esc(JSON.stringify(sub))}</textarea>
+  <div class="btns"><button class="b1" id="pushCopy">Copia codice</button><a class="lnk b2" href="${SECRETS_URL}" target="_blank" rel="noopener">Apri GitHub</a></div>
+  <button class="pain" id="pushOff">Disattiva la notifica</button></div>`}
+async function enablePush(){try{const perm=await Notification.requestPermission();
+  if(perm!=='granted'){toast('Notifiche non consentite. Puoi attivarle in Impostazioni › Notifiche.');return}
+  const reg=await navigator.serviceWorker.ready;let sb=await reg.pushManager.getSubscription();
+  if(!sb)sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+  store.set('push',sb.toJSON());toast('Notifica attivata');draw()}catch(e){toast('Non sono riuscito ad attivare la notifica')}}
+async function disablePush(){try{const reg=await navigator.serviceWorker.ready,sb=await reg.pushManager.getSubscription();if(sb)await sb.unsubscribe()}catch(e){}store.set('push',null);toast('Notifica disattivata');draw()}
 
 function slotHTML(m,p,l){const key=m+'|'+p,f=foto[key];
   return f?`<button class="slot has" data-pv="${key}" aria-label="Foto ${l}, ${mlab(m)}"><img src="${f.url}" alt=""><em>${l}</em></button>`
@@ -529,7 +583,6 @@ function vProg(){
   ${pts.length>1?`<div class="rng">${['1M','3M','1A','Tutto'].map(r=>`<button data-range="${r}" class="${wr===r?'on':''}">${r==='1A'?'1 anno':r}</button>`).join('')}</div>`:''}
   ${chartHTML(shown)}
   ${pts.length?`<ul class="wl">${pts.slice(-5).reverse().map(p=>`<li><span>${new Date(p.t).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}</span><span><b>${fkg(p.v)} kg</b><button data-delw="${p.k}" aria-label="Elimina la pesata del ${fd(p.t)}">×</button></span></li>`).join('')}</ul>`:''}
-  <section class="sec"><h2>Umore</h2>${moodSection()}</section>
   <section class="sec"><h2>Foto</h2>${photoSection()}</section>
   </div>${tabsHTML()}${photoSheetHTML()}`;
 }
@@ -566,7 +619,7 @@ async function importBackup(file){let d;try{d=JSON.parse(await file.text());if(d
   draw()}
 
 function draw(){
-  app.innerHTML=run?vPlay():(tab==='hist'?vHist():tab==='set'?vSet():tab==='prog'?vProg():vToday())+sheetHTML();
+  app.innerHTML=run?vPlay():(tab==='hist'?vHist():tab==='set'?vSet():tab==='prog'?vProg():tab==='prod'?vProd():vToday())+sheetHTML();
   scan();
   if(!run&&tab==='prog')bindChart();
 }
@@ -589,9 +642,14 @@ setInterval(()=>{if(!run||run.ph!=='rest')return;const left=Math.ceil((run.end-D
 app.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   unlock();
-  if(t.dataset.tab){tab=t.dataset.tab;confirmDel=false;moodDay=null;photoSheet=null;draw();scrollTo(0,0);return}
-  if(t.dataset.mood){const k=t.dataset.mk;umori[k]={...(umori[k]||{}),v:+t.dataset.mood};store.set('umore',umori);if(tab==='today')toast('Umore salvato');draw();return}
-  if(t.dataset.day){moodDay=t.dataset.day===dk(Date.now())?null:t.dataset.day;draw();return}
+  if(t.dataset.tab){tab=t.dataset.tab;confirmDel=false;moodDay=null;slDraft=null;photoSheet=null;draw();scrollTo(0,0);return}
+  if(t.dataset.mood){const k=t.dataset.mk,v=+t.dataset.mood,off=umori[k]?.v===v;setDay(k,{v:off?0:v});if(tab==='today')toast('Umore salvato');draw();return}
+  if(t.dataset.tog){const k=t.dataset.mk,f=t.dataset.tog;setDay(k,{[f]:!(umori[k]||{})[f]});draw();return}
+  if(t.dataset.cal){calMode=t.dataset.cal;draw();return}
+  if(t.dataset.sl){const k=t.dataset.mk,cur=slDraft&&slDraft.k===k?slDraft.v:slDef(k);slDraft={k,v:Math.min(960,Math.max(0,cur+ +t.dataset.sl))};draw();return}
+  if(t.dataset.slsave){const k=t.dataset.slsave,v=slDraft&&slDraft.k===k?slDraft.v:slDef(k);setDay(k,{s:v});slDraft=null;toast(`Sonno salvato: ${fmin(v)}`);draw();return}
+  if(t.dataset.sldel){setDay(t.dataset.sldel,{s:0});slDraft=null;draw();return}
+  if(t.dataset.day){moodDay=t.dataset.day===dk(Date.now())?null:t.dataset.day;slDraft=null;draw();return}
   if(t.dataset.range){wr=t.dataset.range;draw();return}
   if(t.dataset.delw){const k=t.dataset.delw;if(confirm(`Eliminare la pesata del ${fd(kt(k))}?`)){delete pesi[k];store.set('peso',pesi);draw()}return}
   if(t.dataset.pv){photoSheet=t.dataset.pv;confirmPh=false;draw();return}
@@ -605,6 +663,9 @@ app.addEventListener('click',e=>{
     case'phx':photoSheet=null;draw();break;
     case'phdel':if(confirmPh){const k=photoSheet;idb.del(k).then(()=>{URL.revokeObjectURL(foto[k].url);delete foto[k];photoSheet=null;confirmPh=false;toast('Foto eliminata');draw()}).catch(()=>toast('Non sono riuscito a eliminarla'))}else{confirmPh=true;draw()}break;
     case'exp':exportBackup();break;
+    case'pushOn':enablePush();break;
+    case'pushOff':disablePush();break;
+    case'pushCopy':navigator.clipboard.writeText(JSON.stringify(store.get('push',null))).then(()=>toast('Codice copiato'),()=>toast('Tieni premuto sul codice per copiarlo'));break;
     case'go':start(pick||todayKey());break;
     case'phys':S.physio=!S.physio;store.set('set',S);draw();break;
     case'del':if(confirmDel){hist=[];kgs={};store.set('hist',hist);store.set('kg',kgs);confirmDel=false}else confirmDel=true;draw();break;
@@ -625,7 +686,7 @@ app.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.photo&&t.files&&t.files[0]){savePhoto(t.dataset.photo,t.files[0]);return}
   if(t.id==='imp'&&t.files&&t.files[0]){importBackup(t.files[0]);t.value='';return}
   if(t.dataset.cmp){cmp[t.dataset.cmp]=t.value;draw();return}
-  if(t.id==='moodNote'){const k=t.dataset.mk,n=t.value.trim(),m={...(umori[k]||{})};if(n)m.n=n;else delete m.n;if(m.v||m.n)umori[k]=m;else delete umori[k];store.set('umore',umori)}
+  if(t.id==='moodNote'){setDay(t.dataset.mk,{n:t.value.trim()})}
 });
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='pesoF')return;
   const v=parseFloat(document.getElementById('pesoIn').value.replace(',','.'));
@@ -651,6 +712,8 @@ function loop(now){if(!RM)for(const f of figs)f.s.innerHTML=scene(f.k,now/1000,f
 S=Object.assign({physio:false,rs:75,re:120},store.get('set',{}));
 hist=store.get('hist',[]);kgs=store.get('kg',{});pesi=store.get('peso',{});umori=store.get('umore',{});
 run=store.get('run',null);
+if(new URLSearchParams(location.search).get('vai')==='prod'){tab='prod';history.replaceState(null,'',location.pathname)}
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.vai==='prod'&&!run){tab='prod';moodDay=null;photoSheet=null;sheet=null;draw();scrollTo(0,0)}});
 if(run&&run.ph==='rest'&&run.end<Date.now()){run.i++;run.ph='work'}
 if(run&&run.i>=run.steps.length){run=null}
 draw();requestAnimationFrame(loop);

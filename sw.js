@@ -1,5 +1,5 @@
 // Cambia VERSION a ogni modifica dell'app per aggiornare la copia offline.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'allenamento-' + VERSION;
 const FILES = [
   './',
@@ -39,4 +39,27 @@ self.addEventListener('fetch', e => {
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+});
+
+// Notifica serale: arriva da GitHub Actions (vedi push/invia.js).
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || "Com'è andata oggi?", {
+    body: d.body || 'Segna umore e video della giornata.',
+    icon: 'icons/icon-192.png',
+    badge: 'icons/icon-192.png',
+    tag: 'serale',
+    data: { url: d.url || './?vai=prod' }
+  }));
+});
+
+// Tocco sulla notifica: apre l'app su Produttività.
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './?vai=prod', self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    for (const c of cs) { c.postMessage({ vai: 'prod' }); return c.focus(); }
+    return clients.openWindow(url);
+  }));
 });
