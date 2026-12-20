@@ -1,5 +1,5 @@
 // Cambia VERSION a ogni modifica dell'app per aggiornare la copia offline.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'allenamento-' + VERSION;
 const FILES = [
   './',
@@ -20,7 +20,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('allenamento-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -54,12 +54,19 @@ self.addEventListener('push', e => {
   }));
 });
 
-// Tocco sulla notifica: apre l'app su Produttività.
+// Tocco sulla notifica: apre l'app sull'umore di oggi.
+// Lascia anche un segnale nella cache 'vai', che l'app controlla quando torna in primo piano:
+// così funziona anche se iOS riprende l'app sospesa senza consegnare il messaggio.
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || './?vai=prod', self.registration.scope).href;
-  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) { c.postMessage({ vai: 'prod' }); return c.focus(); }
+  const url = new URL('./?vai=umore', self.registration.scope).href;
+  e.waitUntil((async () => {
+    try { const c = await caches.open('vai'); await c.put('vai', new Response(String(Date.now()))); } catch (_) {}
+    const cs = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of cs) {
+      w.postMessage({ vai: 'umore' });
+      try { return await w.focus(); } catch (_) {}
+    }
     return clients.openWindow(url);
-  }));
+  })());
 });

@@ -520,7 +520,7 @@ function vProd(){const today=dk(Date.now()),k=moodDay||today,m=umori[k]||{};
   return`<div class="w"><p class="eye">Produttività</p><h1 class="t1">${k===today?'Oggi':cap(new Date(kt(k)).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))}</h1>
   ${k===today?'':'<p class="sub">Stai modificando un giorno passato. Tocca oggi nel calendario per tornare.</p>'}
   ${sleepBox(k,k===today?'Sonno di stanotte':'Sonno della notte prima','margin-top:16px')}
-  <div class="set" style="margin-top:10px"><h3 style="margin-bottom:10px">Umore</h3>${moodBtns(m.v,k)}<p style="margin:10px 0 0;font-size:13px">Tocca di nuovo un umore per toglierlo.</p></div>
+  <div class="set" id="umore" style="margin-top:10px;scroll-margin-top:16px"><h3 style="margin-bottom:10px">Umore</h3>${moodBtns(m.v,k)}<p style="margin:10px 0 0;font-size:13px">Tocca di nuovo un umore per toglierlo.</p></div>
   <div class="set" style="margin-top:10px">${tog('r','Video registrato per i social',m.r,k)}<div class="sep"></div>${tog('e','Video editato',m.e,k)}</div>
   <textarea id="moodNote" data-mk="${k}" placeholder="Una riga sulla giornata (facoltativa)" aria-label="Nota sulla giornata">${esc(m.n||'')}</textarea>
   <div class="stats s2"><div><b>${savg?fmin(Math.round(savg/5)*5):'—'}</b><span>sonno medio, ultime 7 notti</span></div><div><b>${nR}<small class="mute" style="font-size:13px">/${days}</small></b><span>giorni con video registrati questa settimana</span></div><div><b>${nE}<small class="mute" style="font-size:13px">/${days}</small></b><span>giorni con video editati questa settimana</span></div><div><b>${avg?avg.toLocaleString('it-IT',{maximumFractionDigits:1}):'—'}</b><span>umore medio su 5, ultimi 7 giorni</span></div></div>
@@ -712,11 +712,20 @@ function loop(now){if(!RM)for(const f of figs)f.s.innerHTML=scene(f.k,now/1000,f
 S=Object.assign({physio:false,rs:75,re:120},store.get('set',{}));
 hist=store.get('hist',[]);kgs=store.get('kg',{});pesi=store.get('peso',{});umori=store.get('umore',{});
 run=store.get('run',null);
-if(new URLSearchParams(location.search).get('vai')==='prod'){tab='prod';history.replaceState(null,'',location.pathname)}
-navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.vai==='prod'&&!run){tab='prod';moodDay=null;photoSheet=null;sheet=null;draw();scrollTo(0,0)}});
+const vaiUrl=new URLSearchParams(location.search).has('vai');
+if(vaiUrl)history.replaceState(null,'',location.pathname);
 if(run&&run.ph==='rest'&&run.end<Date.now()){run.i++;run.ph='work'}
 if(run&&run.i>=run.steps.length){run=null}
 draw();requestAnimationFrame(loop);
+/* tocco sulla notifica serale: porta all'umore di oggi.
+   Arriva in tre modi (indirizzo, messaggio, segnale salvato) per coprire app chiusa, aperta o sospesa. */
+function goMood(){window.caches?.open('vai').then(c=>c.delete('vai')).catch(()=>{});if(run)return;
+  tab='prod';moodDay=null;photoSheet=null;sheet=null;slDraft=null;confirmX=false;draw();
+  requestAnimationFrame(()=>document.getElementById('umore')?.scrollIntoView({block:'start'}))}
+async function checkVai(){try{const c=await caches.open('vai'),r=await c.match('vai');if(r&&Date.now()-Number(await r.text())<15*60e3)goMood();else if(r)c.delete('vai')}catch(e){}}
+if('serviceWorker' in navigator)navigator.serviceWorker.onmessage=e=>{if(e.data&&e.data.vai)goMood()};
+if(vaiUrl)goMood();else checkVai();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVai()});
 loadPhotos();
 try{navigator.storage?.persist?.()}catch(e){}
 }

@@ -25,7 +25,7 @@ if (!key || !raw) {
 
 webpush.setVapidDetails('https://pyrexhub.github.io/AllenamentoX/', PUBLIC_KEY, key.trim());
 const subs = [].concat(JSON.parse(raw));
-const payload = JSON.stringify({ title: "Com'è andata oggi?", body: 'Segna umore e video della giornata.', url: './?vai=prod' });
+const payload = JSON.stringify({ title: "Com'è andata oggi?", body: 'Segna umore e video della giornata.', url: './?vai=umore' });
 
 (async () => {
   let failed = false;
