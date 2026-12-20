@@ -16,12 +16,14 @@
 <style>
 :root{color-scheme:dark;--bg:#0b0c0d;--card:#151719;--line:#24272b;--ink:#f3f4ef;--mute:#8d9298;--lime:#d6f23a;--uni:Unbounded,"Arial Black",sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg)}
+html,body{background:var(--bg);height:100%;overflow:hidden;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:var(--bg)}
+.scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 body{margin:0;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2{font-family:var(--uni);font-weight:800;line-height:1.02;margin:0;letter-spacing:-.01em}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0}
 button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
-.w{overflow-x:hidden;overflow-x:clip;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 100px)}
+.w{overflow-x:hidden;overflow-x:clip;max-width:480px;margin:0 auto;padding:16px 20px 32px}
 .big{font:800 clamp(96px,34vw,150px)/.8 var(--uni);letter-spacing:-.05em}
 .lime{color:var(--lime)}.mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -63,7 +65,7 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 </style>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;background:rgba(11,12,13,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px)}
+.tabs{flex:none;position:relative;z-index:5;display:flex;justify-content:space-around;background:rgba(11,12,13,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px)}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mute);width:90px}
 .tabs i{width:22px;height:22px;border-radius:7px;background:#2c2f34;display:block}
 .tabs .on{color:var(--ink)}.tabs .on i{background:var(--lime)}
@@ -78,7 +80,7 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 </style>
 
 <style>
-.play{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 20px calc(env(safe-area-inset-bottom) + 18px)}
+.play{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:10px 20px calc(env(safe-area-inset-bottom) + 18px)}
 .top{display:flex;align-items:center;gap:12px}
 .top .xx{flex:none;float:none}
 .seg{flex:1;display:flex;gap:5px}
@@ -150,7 +152,7 @@ textarea{display:block;width:100%;margin-top:10px;min-height:64px;border-radius:
 select{width:100%;height:44px;border-radius:12px;background:#22252a;color:var(--ink);border:0;font:600 15px Inter,sans-serif;padding:0 10px}
 .sb img{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;display:block;margin-top:12px}
 .btns .lbtn{flex:1;height:56px;border-radius:99px;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);background:var(--ink);color:#111;border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px;z-index:20;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:#111;border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px;z-index:20;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .tabs button{width:auto;flex:1;font-size:10.5px}
 .tabs{padding-left:4px;padding-right:4px}
 .stats.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -374,6 +376,7 @@ const setsTxt=it=>{const s=it.s;if(it.w)return`1×${s[0]} + ${s.length-1}×${s[1
 const todayKey=()=>{const k=SCHED[new Date().getDay()];return k==='BU'&&!S.physio?'AB':(k||'VAC')};
 const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
 const save=()=>store.set('run',run);
+const toTop=()=>{const e=document.getElementById('scr');if(e)e.scrollTop=0};
 
 /* ---------- viste ---------- */
 const tabsHTML=()=>`<nav class="tabs">${[['today','Oggi'],['prog','Progressi'],['prod','Produttività'],['hist','Storico'],['set','Impostazioni']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><i></i>${l}</button>`).join('')}</nav>`;
@@ -395,12 +398,12 @@ function vToday(){
   <p class="note">${key==='VAC'||key==='AB'?'Tocca un esercizio per vedere l\'animazione.':'Prima 5–10 min di cyclette o tapis roulant e gli esercizi per le spalle del fisioterapista. Stretching a fine allenamento. Tocca un esercizio per vedere l\'animazione.'}</p>
   <button class="cta" id="go" ${locked?'disabled':''}>${locked?'Serve l\'ok del fisioterapista':'Inizia'}</button>
   <div class="stats"><div><b>${week}<small class="mute" style="font-size:13px">/4</small></b><span>sedute questa settimana</span></div><div><b>${hist.reduce((a,h)=>a+h.s,0)}</b><span>serie completate</span></div><div><b>${hist.length}</b><span>allenamenti totali</span></div></div>
-  </div>${tabsHTML()}`;
+  </div>`;
 }
 function vHist(){
   const f=d=>new Date(d).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
   return`<div class="w"><p class="eye">Storico</p><span class="big">${hist.length}</span><p class="lbl">allenamenti salvati</p>
-  <ul class="hl">${hist.length?hist.slice().reverse().map(h=>`<li><b>${h.n}<br><span class="mute" style="font-weight:400;font-size:14px">${f(h.d)}</span></b><span>${h.m} min<br>${h.s} serie</span></li>`).join(''):'<li><span>Ancora niente. Finisci la prima seduta e la trovi qui.</span></li>'}</ul></div>${tabsHTML()}`;
+  <ul class="hl">${hist.length?hist.slice().reverse().map(h=>`<li><b>${h.n}<br><span class="mute" style="font-weight:400;font-size:14px">${f(h.d)}</span></b><span>${h.m} min<br>${h.s} serie</span></li>`).join(''):'<li><span>Ancora niente. Finisci la prima seduta e la trovi qui.</span></li>'}</ul></div>`;
 }
 function vSet(){
   const seg=(k,vals)=>`<div class="segc">${vals.map(v=>`<button data-cfg="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${v} s</button>`).join('')}</div>`;
@@ -408,13 +411,14 @@ function vSet(){
   <div class="set"><button class="sw ${S.physio?'on':''}" id="phys"><span><h3>Ok del fisioterapista</h3><p>Sblocca il busto leggero del venerdì (chest press, row, lat machine)</p></span><i></i></button></div>
   <div class="set"><h3>Recupero tra le serie</h3><p>Da scheda 60–90 s</p>${seg('rs',[60,75,90])}</div>
   <div class="set"><h3>Recupero tra gli esercizi</h3><p>Da scheda 120–150 s</p>${seg('re',[120,135,150])}</div>
+  <div class="set"><h3>Aggiorna l'app</h3><p>Scarica l'ultima versione e riapre l'app. Versione installata: ${APP_V}.</p><button class="b1" style="width:100%;height:52px;border-radius:99px;font-weight:600" id="upd">Aggiorna adesso</button></div>
   ${notifCard()}
   <div class="set"><h3>Backup</h3><p>Allenamenti, carichi, peso, umore e foto restano solo su questo telefono. Se togli l'app dalla schermata Home li perdi: ogni tanto esporta un backup e salvalo in File o su iCloud Drive.</p>
    <div class="btns" style="margin-top:0"><button class="b2" id="exp">Esporta</button><label class="b2 lbtn">Importa<input type="file" id="imp" accept="application/json,.json"></label></div></div>
   <div class="set"><h3>Storico allenamenti e carichi</h3><p>Cancella le sedute fatte e i kg salvati per ogni esercizio. Peso, umore e foto restano.</p>
    <button class="b2" style="border-radius:12px;width:100%" id="del">${confirmDel?'Tocca di nuovo per cancellare':'Cancella storico e carichi'}</button></div>
   <p class="note">Questa app non sostituisce il parere del fisioterapista o del medico che ti segue. Se un esercizio ti dà dolore alla spalla, fermati e saltalo. Quando avrai il via libera, gli esercizi originali vanno reintrodotti uno alla volta con carichi bassi.</p>
-  </div>${tabsHTML()}`;
+  </div>`;
 }
 function vPlay(){
   const st=run.steps,i=run.i;
@@ -442,6 +446,14 @@ function vPlay(){
 }
 function sheetHTML(){if(!sheet)return'';const x=EX[sheet];
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${sheet}" aria-label="Animazione ${x.n}"></svg><h2>${x.n}</h2><p>${x.cue}</p></div></div>`}
+
+const APP_V='5';
+async function updateApp(){
+  if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
+  toast('Aggiorno…');
+  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(e){}
+  try{const r=await fetch('sw.js',{cache:'no-store'});if(r.ok){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('allenamento-')).map(k=>caches.delete(k)))}}catch(e){}
+  location.reload()}
 
 /* ---------- progressi: peso, umore, foto ---------- */
 const MOOD=['Pessimo','Giù','Così così','Bene','Ottimo'],MC=['#3a3f24','#5d6a22','#879a2a','#b0c932','#d6f23a'];
@@ -528,7 +540,7 @@ function vProd(){const today=dk(Date.now()),k=moodDay||today,m=umori[k]||{};
   <div class="rng">${[['s','Sonno'],['v','Umore'],['r','Registrato'],['e','Editato']].map(([c,l])=>`<button data-cal="${c}" class="${calMode===c?'on':''}">${l}</button>`).join('')}</div>
   <div class="cal">${['L','M','M','G','V','S','D'].map(x=>`<span>${x}</span>`).join('')}${cells}</div>
   <p class="note">${leg} Tocca un giorno per vederlo o modificarlo.</p></section>
-  </div>${tabsHTML()}`}
+  </div>`}
 
 /* notifica serale */
 const VAPID='BPBjz7bEgzHP1v6qrAc-ezlthSL3XAR1CK2o9jEaoABffZJoG-yLYUbRpTjMj10-q2tmk8mr3sHB1tGBx7YPQZI',SECRETS_URL='https://github.com/PyrexHub/AllenamentoX/settings/secrets/actions/new';
@@ -584,7 +596,7 @@ function vProg(){
   ${chartHTML(shown)}
   ${pts.length?`<ul class="wl">${pts.slice(-5).reverse().map(p=>`<li><span>${new Date(p.t).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}</span><span><b>${fkg(p.v)} kg</b><button data-delw="${p.k}" aria-label="Elimina la pesata del ${fd(p.t)}">×</button></span></li>`).join('')}</ul>`:''}
   <section class="sec"><h2>Foto</h2>${photoSection()}</section>
-  </div>${tabsHTML()}${photoSheetHTML()}`;
+  </div>${photoSheetHTML()}`;
 }
 
 /* foto: salvate nel telefono (IndexedDB), ridotte a 1400 px */
@@ -619,7 +631,9 @@ async function importBackup(file){let d;try{d=JSON.parse(await file.text());if(d
   draw()}
 
 function draw(){
-  app.innerHTML=run?vPlay():(tab==='hist'?vHist():tab==='set'?vSet():tab==='prog'?vProg():tab==='prod'?vProd():vToday())+sheetHTML();
+  const old=document.getElementById('scr'),y=old?old.scrollTop:0;
+  app.innerHTML='<main class="scr" id="scr">'+(run?vPlay():(tab==='hist'?vHist():tab==='set'?vSet():tab==='prog'?vProg():tab==='prod'?vProd():vToday())+sheetHTML())+'</main>'+(run?'':tabsHTML());
+  document.getElementById('scr').scrollTop=y;
   scan();
   if(!run&&tab==='prog')bindChart();
 }
@@ -630,7 +644,7 @@ function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)
 function beep(f=880,d=.3){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 let wl;async function wake(){try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run&&run.ph!=='done')wake()});
-function start(key){unlock();wake();run={k:key,n:W[key].n,steps:build(key),i:0,ph:'work',sets:0,t0:Date.now()};save();draw();scrollTo(0,0)}
+function start(key){unlock();wake();run={k:key,n:W[key].n,steps:build(key),i:0,ph:'work',sets:0,t0:Date.now()};save();draw();toTop()}
 function advance(rest){if(run.i>=run.steps.length-1){finish();return}
   if(rest>0){run.ph='rest';run.end=Date.now()+rest*1000}else{run.i++;run.ph='work'}save();draw()}
 function finish(){run.t1=Date.now();run.ph='done';if(run.sets>0){hist.push({d:run.t0,k:run.k,n:run.n,m:Math.max(1,Math.round((run.t1-run.t0)/60000)),s:run.sets});store.set('hist',hist)}save();draw();try{wl?.release()}catch(e){}}
@@ -642,7 +656,7 @@ setInterval(()=>{if(!run||run.ph!=='rest')return;const left=Math.ceil((run.end-D
 app.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   unlock();
-  if(t.dataset.tab){tab=t.dataset.tab;confirmDel=false;moodDay=null;slDraft=null;photoSheet=null;draw();scrollTo(0,0);return}
+  if(t.dataset.tab){tab=t.dataset.tab;confirmDel=false;moodDay=null;slDraft=null;photoSheet=null;draw();toTop();return}
   if(t.dataset.mood){const k=t.dataset.mk,v=+t.dataset.mood,off=umori[k]?.v===v;setDay(k,{v:off?0:v});if(tab==='today')toast('Umore salvato');draw();return}
   if(t.dataset.tog){const k=t.dataset.mk,f=t.dataset.tog;setDay(k,{[f]:!(umori[k]||{})[f]});draw();return}
   if(t.dataset.cal){calMode=t.dataset.cal;draw();return}
@@ -663,6 +677,7 @@ app.addEventListener('click',e=>{
     case'phx':photoSheet=null;draw();break;
     case'phdel':if(confirmPh){const k=photoSheet;idb.del(k).then(()=>{URL.revokeObjectURL(foto[k].url);delete foto[k];photoSheet=null;confirmPh=false;toast('Foto eliminata');draw()}).catch(()=>toast('Non sono riuscito a eliminarla'))}else{confirmPh=true;draw()}break;
     case'exp':exportBackup();break;
+    case'upd':updateApp();break;
     case'pushOn':enablePush();break;
     case'pushOff':disablePush();break;
     case'pushCopy':navigator.clipboard.writeText(JSON.stringify(store.get('push',null))).then(()=>toast('Codice copiato'),()=>toast('Tieni premuto sul codice per copiarlo'));break;
@@ -678,7 +693,7 @@ app.addEventListener('click',e=>{
     case'x':confirmX=true;draw();break;
     case'xno':confirmX=false;draw();break;
     case'xyes':confirmX=false;finish();break;
-    case'home':run=null;store.set('run',null);tab='today';pick=null;draw();scrollTo(0,0);break;
+    case'home':run=null;store.set('run',null);tab='today';pick=null;draw();toTop();break;
   }
 });
 app.addEventListener('click',e=>{if(e.target.id==='sh'){sheet=null;draw()}if(e.target.id==='psh'){photoSheet=null;draw()}});

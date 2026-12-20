@@ -1,5 +1,5 @@
 // Cambia VERSION a ogni modifica dell'app per aggiornare la copia offline.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'allenamento-' + VERSION;
 const FILES = [
   './',
@@ -32,13 +32,16 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); return res; })
+      fetch(req, { cache: 'no-cache' })
+        .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); } return res; })
         .catch(() => caches.match('./'))
     );
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res;
+  })));
 });
 
 // Notifica serale: arriva da GitHub Actions (vedi push/invia.js).
