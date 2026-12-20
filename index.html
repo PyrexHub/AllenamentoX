@@ -17,7 +17,7 @@
 :root{color-scheme:dark;--bg:#0b0c0d;--card:#151719;--line:#24272b;--ink:#f3f4ef;--mute:#8d9298;--lime:#d6f23a;--uni:Unbounded,"Arial Black",sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);height:100%;overflow:hidden;overscroll-behavior:none}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:var(--bg)}
+#app{position:fixed;top:0;left:0;right:0;height:var(--appH,100vh);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:var(--bg)}
 .scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 body{margin:0;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2{font-family:var(--uni);font-weight:800;line-height:1.02;margin:0;letter-spacing:-.01em}
@@ -67,8 +67,8 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 <style>
 .tabs{flex:none;position:relative;z-index:5;display:flex;justify-content:space-around;background:rgba(11,12,13,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px)}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mute);width:90px}
-.tabs i{width:22px;height:22px;border-radius:7px;background:#2c2f34;display:block}
-.tabs .on{color:var(--ink)}.tabs .on i{background:var(--lime)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.tabs .on{color:var(--ink)}.tabs .on svg{color:var(--lime)}
 .sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 .sb{background:#121416;width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:16px 20px calc(env(safe-area-inset-bottom) + 22px);max-height:92vh;overflow:auto}
 .sb svg{background:radial-gradient(55% 50% at 40% 35%,rgba(214,242,58,.12),transparent 72%);width:100%;height:auto;aspect-ratio:1;max-height:46vh;display:block;margin:0 auto}
@@ -153,8 +153,8 @@ select{width:100%;height:44px;border-radius:12px;background:#22252a;color:var(--
 .sb img{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;display:block;margin-top:12px}
 .btns .lbtn{flex:1;height:56px;border-radius:99px;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:#111;border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px;z-index:20;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.tabs button{width:auto;flex:1;font-size:10.5px}
-.tabs{padding-left:4px;padding-right:4px}
+.tabs button{width:auto;flex:1;font-size:10.5px;gap:2px;min-height:46px;justify-content:center}
+.tabs{padding:4px 4px max(4px,calc(env(safe-area-inset-bottom) - 14px))}
 .stats.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .slb{display:flex;gap:8px;margin-top:10px}.slb button{flex:1;height:48px;border-radius:99px;font-weight:600}
 .sep{height:1px;background:var(--line);margin:8px 0}
@@ -379,7 +379,13 @@ const save=()=>store.set('run',run);
 const toTop=()=>{const e=document.getElementById('scr');if(e)e.scrollTop=0};
 
 /* ---------- viste ---------- */
-const tabsHTML=()=>`<nav class="tabs">${[['today','Oggi'],['prog','Progressi'],['prod','Produttività'],['hist','Storico'],['set','Impostazioni']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><i></i>${l}</button>`).join('')}</nav>`;
+const ICO={
+ today:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+ prog:'<path d="M3.5 4v16h17"/><path d="M7.5 15l3.5-4 3 2.5 5-6"/>',
+ prod:'<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.4l2.6 2.6 5-5.2"/>',
+ hist:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ set:'<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>'};
+const tabsHTML=()=>`<nav class="tabs">${[['today','Oggi'],['prog','Progressi'],['prod','Produttività'],['hist','Storico'],['set','Impostazioni']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" aria-current="${tab===k?'page':'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${l}</button>`).join('')}</nav>`;
 function rowHTML(e,right,sm){return`<li><button class="row" data-ex="${e}"><svg class="th" viewBox="30 40 250 250" data-fit="1" data-still="${e}"></svg><span class="nm">${EX[e].n}${sm?`<small>${sm}</small>`:''}</span><b>${right}</b></button></li>`}
 function vToday(){
   const dk=SCHED[new Date().getDay()],key=pick||todayKey(),w=W[key];
@@ -447,7 +453,7 @@ function vPlay(){
 function sheetHTML(){if(!sheet)return'';const x=EX[sheet];
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${sheet}" aria-label="Animazione ${x.n}"></svg><h2>${x.n}</h2><p>${x.cue}</p></div></div>`}
 
-const APP_V='5';
+const APP_V='6';
 async function updateApp(){
   if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
   toast('Aggiorno…');
@@ -722,6 +728,14 @@ function fit(svg){try{const k=svg.dataset.ex||svg.dataset.still;let b=null;
   b.y2=Math.max(b.y2,272);const sz=Math.max(190,b.x2-b.x1+36,b.y2-b.y1+30),cx=(b.x1+b.x2)/2;
   svg.setAttribute('viewBox',`${f1(cx-sz/2)} ${f1(b.y2+8-sz)} ${f1(sz)} ${f1(sz)}`)}catch(e){}}
 function loop(now){if(!RM)for(const f of figs)f.s.innerHTML=scene(f.k,now/1000,f.g);requestAnimationFrame(loop)}
+
+/* ---------- altezza reale dello schermo ---------- */
+function fitH(){let h=innerHeight;
+  if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){
+    const port=matchMedia('(orientation: portrait)').matches,sh=port?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+    if(sh>h&&sh-h<=80)h=sh}
+  document.documentElement.style.setProperty('--appH',h+'px')}
+fitH();addEventListener('resize',fitH);addEventListener('orientationchange',()=>setTimeout(fitH,300));visualViewport?.addEventListener('resize',fitH);
 
 /* ---------- avvio ---------- */
 S=Object.assign({physio:false,rs:75,re:120},store.get('set',{}));
