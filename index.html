@@ -17,7 +17,13 @@
 :root{color-scheme:dark;--bg:#0b0c0d;--card:#151719;--line:#24272b;--ink:#f3f4ef;--mute:#8d9298;--lime:#d6f23a;--uni:Unbounded,"Arial Black",sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg);height:100%;overflow:hidden;overscroll-behavior:none}
-#app{position:fixed;top:0;left:0;right:0;height:var(--appH,100vh);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:var(--bg)}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:var(--bg)}
+@media (display-mode: standalone){
+  /* iOS 26: aperta dalla Home, la pagina risulta più corta dello schermo di un'altezza pari alla barra di stato
+     e iPhone non disegna niente nella fascia in fondo. Facendo crescere la pagina fino al fondo reale, la barra ci arriva. */
+  html,body{height:100vh}
+  html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)))}
+}
 .scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 body{margin:0;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2{font-family:var(--uni);font-weight:800;line-height:1.02;margin:0;letter-spacing:-.01em}
@@ -154,7 +160,7 @@ select{width:100%;height:44px;border-radius:12px;background:#22252a;color:var(--
 .btns .lbtn{flex:1;height:56px;border-radius:99px;font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translateX(-50%);background:var(--ink);color:#111;border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px;z-index:20;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .tabs button{width:auto;flex:1;font-size:10.5px;gap:2px;min-height:46px;justify-content:center}
-.tabs{padding:4px 4px max(4px,calc(env(safe-area-inset-bottom) - 14px))}
+.tabs{padding:4px 4px max(6px,env(safe-area-inset-bottom))}
 .stats.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .slb{display:flex;gap:8px;margin-top:10px}.slb button{flex:1;height:48px;border-radius:99px;font-weight:600}
 .sep{height:1px;background:var(--line);margin:8px 0}
@@ -453,7 +459,7 @@ function vPlay(){
 function sheetHTML(){if(!sheet)return'';const x=EX[sheet];
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${sheet}" aria-label="Animazione ${x.n}"></svg><h2>${x.n}</h2><p>${x.cue}</p></div></div>`}
 
-const APP_V='6';
+const APP_V='7';
 async function updateApp(){
   if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
   toast('Aggiorno…');
@@ -728,14 +734,6 @@ function fit(svg){try{const k=svg.dataset.ex||svg.dataset.still;let b=null;
   b.y2=Math.max(b.y2,272);const sz=Math.max(190,b.x2-b.x1+36,b.y2-b.y1+30),cx=(b.x1+b.x2)/2;
   svg.setAttribute('viewBox',`${f1(cx-sz/2)} ${f1(b.y2+8-sz)} ${f1(sz)} ${f1(sz)}`)}catch(e){}}
 function loop(now){if(!RM)for(const f of figs)f.s.innerHTML=scene(f.k,now/1000,f.g);requestAnimationFrame(loop)}
-
-/* ---------- altezza reale dello schermo ---------- */
-function fitH(){let h=innerHeight;
-  if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){
-    const port=matchMedia('(orientation: portrait)').matches,sh=port?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
-    if(sh>h&&sh-h<=80)h=sh}
-  document.documentElement.style.setProperty('--appH',h+'px')}
-fitH();addEventListener('resize',fitH);addEventListener('orientationchange',()=>setTimeout(fitH,300));visualViewport?.addEventListener('resize',fitH);
 
 /* ---------- avvio ---------- */
 S=Object.assign({physio:false,rs:75,re:120},store.get('set',{}));
