@@ -169,6 +169,42 @@ select{width:100%;height:44px;border-radius:12px;background:#22252a;color:var(--
 .steps{margin:0 0 12px;padding-left:20px;font-size:14px;color:#c6c9cc}.steps li{margin:4px 0}
 </style>
 
+<style>
+/* ---------- animazioni ---------- */
+@keyframes inR{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes inU{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetDown{from{transform:none}to{transform:translateY(100%)}}
+@keyframes pop{0%{transform:scale(.93)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes knobOn{from{left:3px}to{left:23px}}
+@keyframes knobOff{from{left:23px}to{left:3px}}
+@keyframes bgOn{from{background:#33373c}to{background:var(--lime)}}
+@keyframes bgOff{from{background:var(--lime)}to{background:#33373c}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toastOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,8px)}}
+.in-r{animation:inR .3s cubic-bezier(.2,.8,.2,1)}
+.in-l{animation:inL .3s cubic-bezier(.2,.8,.2,1)}
+.in-u{animation:inU .3s cubic-bezier(.2,.8,.2,1)}
+.in-f{animation:fadeIn .25s ease-out}
+@keyframes dimIn{from{background:rgba(0,0,0,0)}to{background:rgba(0,0,0,.6)}}
+@keyframes dimOut{from{background:rgba(0,0,0,.6)}to{background:rgba(0,0,0,0)}}
+.sheet.in{animation:dimIn .3s ease-out}.sheet.in .sb{animation:sheetUp .36s cubic-bezier(.2,.85,.25,1)}
+.sheet.out{animation:dimOut .22s ease-in forwards;pointer-events:none}.sheet.out .sb{animation:sheetDown .22s cubic-bezier(.4,0,1,1) forwards}
+.pulse{animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+.sw.pulse{animation:none}
+.sw.on.pulse i{animation:bgOn .22s ease-out}.sw.on.pulse i::after{animation:knobOn .22s cubic-bezier(.2,.8,.2,1)}
+.sw.pulse:not(.on) i{animation:bgOff .22s ease-out}.sw.pulse:not(.on) i::after{animation:knobOff .22s cubic-bezier(.2,.8,.2,1)}
+.tabs .pulse{animation:none}.tabs .pulse svg{animation:pop .32s cubic-bezier(.2,.8,.2,1)}
+.toast{animation:toastIn .28s cubic-bezier(.2,.8,.2,1)}.toast.out{animation:toastOut .2s ease-in forwards}
+button,.lbtn,.slot{transition:transform .12s ease-out,opacity .12s}
+button:active,.lbtn:active,.slot:active{transform:scale(.96)}
+.row:active,.tabs button:active{transform:scale(.98)}
+.chartbox svg:active{transform:none}
+</style>
+
 <div id="app"><div class="w"><p class="eye">Caricamento</p><h1 class="t1">Allenamento</h1></div></div>
 
 <script>
@@ -387,7 +423,7 @@ async function syncKV(){let changed=false;
       else if(ls!=null&&(!r||lt>r.t)){const t=lt||Date.now();try{localStorage.setItem('sp.'+k+'@t',String(t))}catch(e){}kv.put(k,{v:JSON.parse(ls),t}).catch(()=>{})}}
   }catch(e){}
   return changed}
-let S,hist,kgs,run,tab='today',pick=null,sheet=null,confirmX=false,confirmDel=false;
+let S,hist,kgs,run,tab='today',pick=null,sheet=null,confirmX=false,confirmDel=false,anim=null,pulseSel=null;
 let pesi,umori,foto={},wr='3M',moodDay=null,photoSheet=null,confirmPh=false,cmp={p:'fronte'},calMode='v',slDraft=null;
 const app=document.getElementById('app');
 
@@ -479,7 +515,7 @@ function vPlay(){
 function sheetHTML(){if(!sheet)return'';const x=EX[sheet];
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${sheet}" aria-label="Animazione ${x.n}"></svg><h2>${x.n}</h2><p>${x.cue}</p></div></div>`}
 
-const APP_V='9';
+const APP_V='10';
 async function updateApp(){
   if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
   toast('Aggiorno…');
@@ -502,7 +538,7 @@ const sgn=v=>(v>0?'+':v<0?'−':'±')+fkg(Math.abs(v));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wPts=()=>Object.keys(pesi).sort().map(k=>({k,t:kt(k),v:pesi[k]}));
 const wAt=t=>{let b=null;for(const p of wPts()){const d=Math.abs(p.t-t);if(d<=15*864e5&&(!b||d<b.d))b={d,v:p.v}}return b&&b.v};
-function toast(m){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function toast(m){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),220)},2000)}
 
 const moodBtns=(cur,k)=>`<div class="moods">${MOOD.map((l,i)=>`<button data-mood="${i+1}" data-mk="${k}" class="${cur===i+1?'on':''}" aria-pressed="${cur===i+1}"><i style="background:${MC[i]}"></i>${l}</button>`).join('')}</div>`;
 function moodCard(){const k=dk(Date.now());if(new Date().getHours()<18||umori[k]?.v)return'';
@@ -669,7 +705,21 @@ function draw(){
   document.getElementById('scr').scrollTop=y;
   scan();
   if(!run&&tab==='prog')bindChart();
+  const a=anim;anim=null;
+  if(a&&!RM){const pg=document.getElementById('scr').firstElementChild;
+    if(a.page!=null&&pg)pg.classList.add(a.page>0?'in-r':a.page<0?'in-l':'in-u');
+    if(a.fade&&pg)pg.classList.add('in-f');
+    if(a.sheet)app.querySelector('.sheet')?.classList.add('in');}
+  if(pulseSel&&!RM){try{app.querySelector(pulseSel)?.classList.add('pulse')}catch(e){}}
+  pulseSel=null;
 }
+/* chiude la scheda aperta facendola scendere, poi aggiorna */
+function closeSheet(fn){const el=app.querySelector('.sheet');
+  if(!el||RM){fn();draw();return}
+  if(el.classList.contains('out'))return;
+  el.classList.remove('in');el.classList.add('out');setTimeout(()=>{fn();draw()},210)}
+const TABS=['today','prog','prod','hist','set'];
+const selOf=t=>{const at=[...t.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${CSS.escape(a.value)}"]`).join('');return at?'button'+at:(t.id?'#'+CSS.escape(t.id):null)};
 
 /* ---------- logica allenamento ---------- */
 let ac;
@@ -677,19 +727,20 @@ function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)
 function beep(f=880,d=.3){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 let wl;async function wake(){try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run&&run.ph!=='done')wake()});
-function start(key){unlock();wake();run={k:key,n:W[key].n,steps:build(key),i:0,ph:'work',sets:0,t0:Date.now()};save();draw();toTop()}
+function start(key){unlock();wake();run={k:key,n:W[key].n,steps:build(key),i:0,ph:'work',sets:0,t0:Date.now()};save();anim={page:0};draw();toTop()}
 function advance(rest){if(run.i>=run.steps.length-1){finish();return}
-  if(rest>0){run.ph='rest';run.end=Date.now()+rest*1000}else{run.i++;run.ph='work'}save();draw()}
-function finish(){run.t1=Date.now();run.ph='done';if(run.sets>0){hist.push({d:run.t0,k:run.k,n:run.n,m:Math.max(1,Math.round((run.t1-run.t0)/60000)),s:run.sets});store.set('hist',hist)}save();draw();try{wl?.release()}catch(e){}}
+  if(rest>0){run.ph='rest';run.end=Date.now()+rest*1000}else{run.i++;run.ph='work'}save();anim={fade:1};draw()}
+function finish(){run.t1=Date.now();run.ph='done';anim={page:0};if(run.sets>0){hist.push({d:run.t0,k:run.k,n:run.n,m:Math.max(1,Math.round((run.t1-run.t0)/60000)),s:run.sets});store.set('hist',hist)}save();draw();try{wl?.release()}catch(e){}}
 let lastS=-1;
 setInterval(()=>{if(!run||run.ph!=='rest')return;const left=Math.ceil((run.end-Date.now())/1000);
-  if(left<=0){beep(990,.45);run.i++;run.ph='work';save();draw();return}
+  if(left<=0){beep(990,.45);run.i++;run.ph='work';save();anim={fade:1};draw();return}
   if(left!==lastS){lastS=left;const el=document.getElementById('bn');if(el){el.textContent=left;el.classList.toggle('long',String(left).length>3)}if(left<=3)beep(660,.15)}},200);
 
 app.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
+  pulseSel=selOf(t);
   unlock();
-  if(t.dataset.tab){tab=t.dataset.tab;confirmDel=false;moodDay=null;slDraft=null;photoSheet=null;sheet=null;confirmPh=false;draw();toTop();return}
+  if(t.dataset.tab){if(t.dataset.tab!==tab)anim={page:Math.sign(TABS.indexOf(t.dataset.tab)-TABS.indexOf(tab))};tab=t.dataset.tab;confirmDel=false;moodDay=null;slDraft=null;photoSheet=null;sheet=null;confirmPh=false;draw();toTop();return}
   if(t.dataset.mood){const k=t.dataset.mk,v=+t.dataset.mood,off=umori[k]?.v===v;setDay(k,{v:off?0:v});if(tab==='today')toast('Umore salvato');draw();return}
   if(t.dataset.tog){const k=t.dataset.mk,f=t.dataset.tog;setDay(k,{[f]:!(umori[k]||{})[f]});draw();return}
   if(t.dataset.cal){calMode=t.dataset.cal;draw();return}
@@ -699,15 +750,15 @@ app.addEventListener('click',e=>{
   if(t.dataset.day){moodDay=t.dataset.day===dk(Date.now())?null:t.dataset.day;slDraft=null;draw();return}
   if(t.dataset.range){wr=t.dataset.range;draw();return}
   if(t.dataset.delw){const k=t.dataset.delw;if(confirm(`Eliminare la pesata del ${fd(kt(k))}?`)){delete pesi[k];store.set('peso',pesi);draw()}return}
-  if(t.dataset.pv){photoSheet=t.dataset.pv;confirmPh=false;draw();return}
+  if(t.dataset.pv){photoSheet=t.dataset.pv;confirmPh=false;anim={sheet:1};draw();return}
   if(t.dataset.cpose){cmp.p=t.dataset.cpose;draw();return}
-  if(t.dataset.pick){pick=t.dataset.pick===todayKey()?null:t.dataset.pick;draw();return}
-  if(t.dataset.ex){sheet=t.dataset.ex;draw();return}
+  if(t.dataset.pick){pick=t.dataset.pick===todayKey()?null:t.dataset.pick;anim={page:0};draw();return}
+  if(t.dataset.ex){sheet=t.dataset.ex;anim={sheet:1};draw();return}
   if(t.dataset.cfg){S[t.dataset.cfg]=+t.dataset.v;store.set('set',S);draw();return}
   if(t.dataset.kg){const s=run.steps[run.i];kgs[s.e]=Math.max(0,(kgs[s.e]??0)+ +t.dataset.kg);store.set('kg',kgs);draw();return}
   switch(t.id){
-    case'shx':sheet=null;draw();break;
-    case'phx':photoSheet=null;draw();break;
+    case'shx':closeSheet(()=>{sheet=null});break;
+    case'phx':closeSheet(()=>{photoSheet=null;confirmPh=false});break;
     case'phdel':if(confirmPh){const k=photoSheet;idb.del(k).then(()=>{URL.revokeObjectURL(foto[k].url);delete foto[k];photoSheet=null;confirmPh=false;toast('Foto eliminata');draw()}).catch(()=>toast('Non sono riuscito a eliminarla'))}else{confirmPh=true;draw()}break;
     case'exp':exportBackup();break;
     case'upd':updateApp();break;
@@ -723,13 +774,13 @@ app.addEventListener('click',e=>{
       if(j>=run.steps.length)finish();else{run.i=j;run.ph='work';save();draw()}break}
     case'plus':run.end+=15000;lastS=-1;save();break;
     case'skipr':run.i++;run.ph='work';save();draw();break;
-    case'x':confirmX=true;draw();break;
-    case'xno':confirmX=false;draw();break;
+    case'x':confirmX=true;anim={sheet:1};draw();break;
+    case'xno':closeSheet(()=>{confirmX=false});break;
     case'xyes':confirmX=false;finish();break;
-    case'home':run=null;store.set('run',null);tab='today';pick=null;draw();toTop();break;
+    case'home':run=null;store.set('run',null);tab='today';pick=null;anim={page:0};draw();toTop();break;
   }
 });
-app.addEventListener('click',e=>{if(e.target.id==='sh'){sheet=null;draw()}if(e.target.id==='psh'){photoSheet=null;draw()}});
+app.addEventListener('click',e=>{if(e.target.id==='sh')closeSheet(()=>{sheet=null});if(e.target.id==='psh')closeSheet(()=>{photoSheet=null;confirmPh=false})});
 app.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.photo&&t.files&&t.files[0]){savePhoto(t.dataset.photo,t.files[0]);return}
   if(t.id==='imp'&&t.files&&t.files[0]){importBackup(t.files[0]);t.value='';return}
@@ -773,7 +824,7 @@ syncKV().then(ch=>{if(ch){loadState();draw()}});
 /* tocco sulla notifica serale: porta all'umore di oggi.
    Arriva in tre modi (indirizzo, messaggio, segnale salvato) per coprire app chiusa, aperta o sospesa. */
 function goMood(){window.caches?.open('vai').then(c=>c.delete('vai')).catch(()=>{});if(run)return;
-  tab='prod';moodDay=null;photoSheet=null;sheet=null;slDraft=null;confirmX=false;draw();
+  if(tab!=='prod')anim={page:Math.sign(TABS.indexOf('prod')-TABS.indexOf(tab))};tab='prod';moodDay=null;photoSheet=null;sheet=null;slDraft=null;confirmX=false;draw();
   requestAnimationFrame(()=>document.getElementById('umore')?.scrollIntoView({block:'start'}))}
 async function checkVai(){try{const c=await caches.open('vai'),r=await c.match('vai');if(r&&Date.now()-Number(await r.text())<15*60e3)goMood();else if(r)c.delete('vai')}catch(e){}}
 if('serviceWorker' in navigator)navigator.serviceWorker.onmessage=e=>{if(e.data&&e.data.vai)goMood()};
