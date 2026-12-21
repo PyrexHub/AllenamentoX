@@ -75,9 +75,9 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--mute);width:90px}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
 .tabs .on{color:var(--ink)}.tabs .on svg{color:var(--lime)}
-.sheet{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
-.sb{background:#121416;width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:16px 20px calc(env(safe-area-inset-bottom) + 22px);max-height:92vh;overflow:auto}
-.sb svg{background:radial-gradient(55% 50% at 40% 35%,rgba(214,242,58,.12),transparent 72%);width:100%;height:auto;aspect-ratio:1;max-height:46vh;display:block;margin:0 auto}
+.sheet{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sb{background:#121416;width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:16px 20px calc(env(safe-area-inset-bottom) + 22px);max-height:calc(100% - env(safe-area-inset-top) - 12px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sb svg{background:radial-gradient(55% 50% at 40% 35%,rgba(214,242,58,.12),transparent 72%);width:100%;height:auto;aspect-ratio:1;max-height:42vh;display:block;margin:0 auto}
 .sb p{margin:8px 0 0;font-size:15px}
 .xx{float:right;width:44px;height:44px;border-radius:50%;background:#22252a;font-size:22px;line-height:1}
 .btns{display:flex;gap:10px;margin-top:18px}
@@ -459,7 +459,7 @@ function vPlay(){
 function sheetHTML(){if(!sheet)return'';const x=EX[sheet];
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${sheet}" aria-label="Animazione ${x.n}"></svg><h2>${x.n}</h2><p>${x.cue}</p></div></div>`}
 
-const APP_V='7';
+const APP_V='8';
 async function updateApp(){
   if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
   toast('Aggiorno…');
@@ -608,7 +608,7 @@ function vProg(){
   ${chartHTML(shown)}
   ${pts.length?`<ul class="wl">${pts.slice(-5).reverse().map(p=>`<li><span>${new Date(p.t).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}</span><span><b>${fkg(p.v)} kg</b><button data-delw="${p.k}" aria-label="Elimina la pesata del ${fd(p.t)}">×</button></span></li>`).join('')}</ul>`:''}
   <section class="sec"><h2>Foto</h2>${photoSection()}</section>
-  </div>${photoSheetHTML()}`;
+  </div>`;
 }
 
 /* foto: salvate nel telefono (IndexedDB), ridotte a 1400 px */
@@ -644,7 +644,7 @@ async function importBackup(file){let d;try{d=JSON.parse(await file.text());if(d
 
 function draw(){
   const old=document.getElementById('scr'),y=old?old.scrollTop:0;
-  app.innerHTML='<main class="scr" id="scr">'+(run?vPlay():(tab==='hist'?vHist():tab==='set'?vSet():tab==='prog'?vProg():tab==='prod'?vProd():vToday())+sheetHTML())+'</main>'+(run?'':tabsHTML());
+  app.innerHTML='<main class="scr" id="scr">'+(run?vPlay():(tab==='hist'?vHist():tab==='set'?vSet():tab==='prog'?vProg():tab==='prod'?vProd():vToday()))+'</main>'+(run?'':tabsHTML()+sheetHTML()+(tab==='prog'?photoSheetHTML():''));
   document.getElementById('scr').scrollTop=y;
   scan();
   if(!run&&tab==='prog')bindChart();
@@ -668,7 +668,7 @@ setInterval(()=>{if(!run||run.ph!=='rest')return;const left=Math.ceil((run.end-D
 app.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   unlock();
-  if(t.dataset.tab){tab=t.dataset.tab;confirmDel=false;moodDay=null;slDraft=null;photoSheet=null;draw();toTop();return}
+  if(t.dataset.tab){tab=t.dataset.tab;confirmDel=false;moodDay=null;slDraft=null;photoSheet=null;sheet=null;confirmPh=false;draw();toTop();return}
   if(t.dataset.mood){const k=t.dataset.mk,v=+t.dataset.mood,off=umori[k]?.v===v;setDay(k,{v:off?0:v});if(tab==='today')toast('Umore salvato');draw();return}
   if(t.dataset.tog){const k=t.dataset.mk,f=t.dataset.tog;setDay(k,{[f]:!(umori[k]||{})[f]});draw();return}
   if(t.dataset.cal){calMode=t.dataset.cal;draw();return}
