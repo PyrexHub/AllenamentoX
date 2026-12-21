@@ -38,9 +38,9 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="gl" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#7f9cc4" stop-opacity=".22"/><stop offset=".55" stop-color="#5d7698" stop-opacity=".07"/><stop offset="1" stop-color="#5d7698" stop-opacity="0"/></radialGradient>
-<radialGradient id="bn" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#f6f7f9"/><stop offset=".55" stop-color="#c8cdd4"/><stop offset="1" stop-color="#8b929b"/></radialGradient>
-<radialGradient id="bf" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#8f969f"/><stop offset=".6" stop-color="#676d76"/><stop offset="1" stop-color="#464b53"/></radialGradient>
-<radialGradient id="mu" cx=".5" cy=".45" r=".62"><stop offset="0" stop-color="#ffc27a"/><stop offset=".55" stop-color="#ff8a2b"/><stop offset="1" stop-color="#e65a0e"/></radialGradient>
+<radialGradient id="mqn" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#f6f7f9"/><stop offset=".55" stop-color="#c8cdd4"/><stop offset="1" stop-color="#8b929b"/></radialGradient>
+<radialGradient id="mqf" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#8f969f"/><stop offset=".6" stop-color="#676d76"/><stop offset="1" stop-color="#464b53"/></radialGradient>
+<radialGradient id="mqm" cx=".5" cy=".45" r=".62"><stop offset="0" stop-color="#ffc27a"/><stop offset=".55" stop-color="#ff8a2b"/><stop offset="1" stop-color="#e65a0e"/></radialGradient>
 </defs></svg>
 
 <style>
@@ -115,6 +115,23 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .stage{position:relative;margin:4px -20px 0;background:radial-gradient(60% 55% at 45% 40%,rgba(110,140,185,.2),transparent 75%);flex:1;min-height:250px;display:flex;align-items:center;justify-content:center}
 .stage svg{width:100%;height:100%;max-height:52vh;aspect-ratio:1}
 .pb{margin-top:-40px;position:relative}
+.stage.rs{flex:0 1 auto;min-height:140px}.stage.rs svg{max-height:24vh}
+.pb.rest{margin-top:0}
+.ring{position:relative;width:min(62vw,236px);aspect-ratio:1;margin:2px auto 10px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.ring circle{fill:none;stroke-width:7;stroke-linecap:round}
+.ring .rt{stroke:#22252a}
+.ring .rp{stroke:var(--lime);stroke-dasharray:333.01;transition:stroke .4s}
+.ring .rp.low{stroke:#ffb066}
+.rin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rin span{font:800 clamp(56px,17vw,76px)/1 var(--uni);letter-spacing:-.04em;display:block}
+.rin small{color:var(--mute);font-size:13px;font-weight:600;margin-top:8px;text-transform:uppercase;letter-spacing:.08em}
+.ring.done .rt{stroke:var(--lime);animation:ringP 1.6s ease-in-out infinite}
+.ring.done .rp{opacity:0}.ring.done small{color:var(--lime)}
+@keyframes ringP{0%,100%{opacity:.35}50%{opacity:1}}
+#skipr.go{animation:goP 1.6s ease-in-out infinite}
+@keyframes goP{0%,100%{box-shadow:0 0 0 0 rgba(214,242,58,.55)}50%{box-shadow:0 0 0 12px rgba(214,242,58,0)}}
+.pb.rest h2{text-align:center}.pb.rest .cue{text-align:center}
 .pb .big{display:block}
 .pb .big.long{font-size:clamp(72px,22vw,108px)}
 .lbl{font:600 15px var(--uni);color:var(--lime);margin:12px 0 10px}
@@ -290,7 +307,7 @@ let CUR={k:0,m:new Set,m2:new Set};
 function mOp(m){return CUR.m.has(m)?.55+.45*CUR.k:CUR.m2.has(m)?.24+.22*CUR.k:0}
 function musP(list,far){
   return list.map(([m,d])=>[mOp(m),m,d]).filter(z=>z[0]).sort((a,b)=>a[0]-b[0]).map(([o,m,d])=>
-    `<path d="${d}" fill="url(#mu)" opacity="${f1(o*(far?.5:1))}"/>`+(CUR.m.has(m)&&!far?`<path d="${d}" fill="none" stroke="#ffb066" stroke-width="1" opacity="${f1(.25+.6*CUR.k)}"/>`:'')).join('')}
+    `<path d="${d}" fill="url(#mqm)" opacity="${f1(o*(far?.5:1))}"/>`+(CUR.m.has(m)&&!far?`<path d="${d}" fill="none" stroke="#ffb066" stroke-width="1" opacity="${f1(.25+.6*CUR.k)}"/>`:'')).join('')}
 const PL={
   th:{r1:12,r2:7.4,f:[2.4,.38],b:[1.8,.3]},sh:{r1:6.8,r2:4.2,b:[3.3,.27],f:[.6,.2]},ft:{r1:4.6,r2:2.7},
   ua:{r1:7.4,r2:5,f:[1.7,.55],b:[1.6,.42]},fa:{r1:5.6,r2:3.6,f:[1,.22]}};
@@ -325,7 +342,7 @@ function bodySVG(j,x){
   const tm=Object.keys(TM).map(m=>[m,cr(TM[m].map(([a,v])=>T(a*LG.tor,bend(a,v*1.2))))]);
   const mid_=[{d:cr(tor),m:tm},part(nb,nt,'ne',s),{d:cr(H),m:[]}];
   const front=[...legP(L,0,1),...armP(A,0,1)];
-  const draw=(ps)=>ps.map(p=>`<path d="${p.d}" fill="url(#${p.far?'bf':'bn'})" stroke="#0d0f12" stroke-width="1"/>`+musP(p.m,p.far)).join('');
+  const draw=(ps)=>ps.map(p=>`<path d="${p.d}" fill="url(#${p.far?'mqf':'mqn'})" stroke="#0d0f12" stroke-width="1"/>`+musP(p.m,p.far)).join('');
   const rim=[...mid_,...front].map(p=>p.d).join('');
   return draw(back)+`<path d="${rim}" fill="none" stroke="#86b9ff" stroke-width="3" opacity=".3" transform="translate(-1.4 -1.4)"/>`+draw(mid_)+draw(front);
 }
@@ -349,7 +366,7 @@ function ffig(P){
   const pt=z=>z.c?{d:cr(circ(z.c,z.r)),m:[]}:fp(...z),back=(P.back||[]).map(pt),front=(P.front||[]).map(pt);
   const torso={d:cr(P.tor),m:(P.tm||[]).map(([m,pts])=>[m,cr(pts)])};
   const head={d:cr(circ(P.head,12,14)),m:[]},neck=fp(P.neck[0],P.neck[1],{r1:5.6,r2:5});
-  const draw=ps=>ps.map(p=>`<path d="${p.d}" fill="url(#bn)" stroke="#0d0f12" stroke-width="1"/>`+musP(p.m)).join('');
+  const draw=ps=>ps.map(p=>`<path d="${p.d}" fill="url(#mqn)" stroke="#0d0f12" stroke-width="1"/>`+musP(p.m)).join('');
   const all=[...back,neck,torso,head,...front];
   return`<path d="${all.map(p=>p.d).join('')}" fill="none" stroke="#86b9ff" stroke-width="3" opacity=".3" transform="translate(-1.4 -1.4)"/>`+draw([...back,neck,torso,head])+(P.ov||'')+draw(front);
 }
@@ -465,7 +482,7 @@ function twist(k,t,E,g){const s=Math.sin(t*2*Math.PI/2.6),rs=E?0:s,nk=[150+rs*10
   const th={r1:10,r2:7.6,f:[1,.4],b:[1,.4]},sn={r1:6.6,r2:4.4},ua={r1:6.8,r2:5},fa={r1:5,r2:3.8};
   return R(56,258,188,6,C.pad,2)+ffig({tor:ftor(sl,sr,hl,hr),head:[150+rs*14,140],neck:[nk,[150+rs*12,152]],tm,
     front:[[[141,246],[120,218],th],[[159,246],[180,218],th],[[120,218],[106,240],sn],[[180,218],[194,240],sn],[sl,el,ua],[el,H,fa],[sr,er,ua],[er,H,fa]]})
-   +`<circle cx="${f1(H[0])}" cy="${f1(H[1])}" r="7.5" fill="url(#bn)" stroke="#0d0f12" stroke-width="1"/>`}
+   +`<circle cx="${f1(H[0])}" cy="${f1(H[1])}" r="7.5" fill="url(#mqn)" stroke="#0d0f12" stroke-width="1"/>`}
 
 /* muscoli, linee guida ed errore tipico di ogni esercizio */
 const MX={
@@ -509,7 +526,7 @@ function backStand(armsB,armsF,extraB,extraF){
     lat:[[131,124],[143,128],[146,148],[137,151],[132,137]],low:[[144,142],[149,142],[149,160],[143,160]]};
   const tm=[['trap',[[150,86],[134,96],[127,100],[142,104],[150,118],[158,104],[173,100],[166,96]]]];
   for(const m in tmL)tm.push([m,tmL[m]],[m,mir(tmL[m])]);
-  const ft=`<ellipse cx="139" cy="262" rx="6" ry="4.5" fill="url(#bn)" stroke="#0d0f12"/><ellipse cx="161" cy="262" rx="6" ry="4.5" fill="url(#bn)" stroke="#0d0f12"/>`;
+  const ft=`<ellipse cx="139" cy="262" rx="6" ry="4.5" fill="url(#mqn)" stroke="#0d0f12"/><ellipse cx="161" cy="262" rx="6" ry="4.5" fill="url(#mqn)" stroke="#0d0f12"/>`;
   const ov=`<path d="M150 98V158" stroke="#5d636b" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M131 103L146 102L139 128Z M169 103L154 102L161 128Z" fill="none" stroke="#7d848c" stroke-width="1" stroke-linejoin="round" opacity=".7"/>`;
   return`<text x="150" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.2" fill="#7d848c">VISTA DA DIETRO</text>`+(extraB||'')+ffig({ov,tor:ftor(BV.sl,BV.sr,BV.hl,BV.hr),head:[150,66],neck:[[150,94],[150,80]],tm,back:armsB,
     front:[[BV.hl,[138,214],th],[BV.hr,[162,214],th],[[138,214],[139,258],sn],[[162,214],[161,258],sn],...armsF]})+ft+(extraF||'')}
@@ -806,14 +823,15 @@ function vPlay(){
   const pe=!rest&&emode==='e'&&x.err;
   const nb=st[st.length-1].b+1,segs=Array.from({length:nb},(_,b)=>{const tot=st.filter(z=>z.b===b).length,dn=st.filter((z,zi)=>z.b===b&&(zi<i||(zi===i&&rest))).length;return`<i><span style="width:${dn/tot*100}%"></span></i>`}).join('');
   const setLbl=`${s.giro?'Giro':'Serie'} ${s.set} di ${s.of}${s.side?' · '+s.side:''}`;
-  const num=rest?Math.max(0,Math.ceil((run.end-Date.now())/1000)):s.r;
+  const num=rest?(run.over?0:Math.max(0,Math.ceil((run.end-Date.now())/1000))):s.r;
   const kg=!rest&&x.kg?`<div class="kg"><button data-kg="-2.5" aria-label="Meno peso">−</button><span>${kgs[s.e]??0} kg<small>${kgs[s.e]!=null?'peso salvato per questo esercizio':'imposta il peso che usi'}</small></span><button data-kg="2.5" aria-label="Più peso">+</button></div>`:'';
-  const btns=rest?`<button class="b2" id="plus">+15 s</button><button class="b3" id="skipr">Vai</button>`
+  const btns=rest?`<button class="b2" id="plus">+15 s</button><button class="${run.over?'b1 go':'b3'}" id="skipr">Prosegui</button>`
     :`<button class="b2" id="skip">Salta</button><button class="b1" id="ok">Serie fatta</button>`;
   return`<div class="play"><div class="top"><button class="xx" id="x" aria-label="Esci">×</button><div class="seg">${segs}</div></div>
-  <div class="stage"><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${s.e}" data-mode="${pe?'e':'c'}" aria-label="Animazione ${x.n}${pe?', errore comune':''}"></svg></div>
-  <div class="pb"><span class="big ${String(num).length>3?'long':''}" id="bn">${num}</span>
-  <p class="lbl">${rest?'Recupero · secondi':`${s.u?s.u:'ripetizioni'}`}</p>
+  <div class="stage${rest?' rs':''}"><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${s.e}" data-mode="${pe?'e':'c'}" aria-label="Animazione ${x.n}${pe?', errore comune':''}"></svg></div>
+  ${rest?`<div class="pb rest"><div class="ring ${run.over?'done':''}" role="timer" aria-live="off"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="53"/><circle class="rp" id="rp" cx="60" cy="60" r="53" style="stroke-dashoffset:${f1(RC*(1-restF()))}"/></svg><div class="rin"><span id="bn">${fmtS(num)}</span><small>${run.over?'Recupero finito':'recupero'}</small></div></div>`
+  :`<div class="pb"><span class="big ${String(num).length>3?'long':''}" id="bn">${num}</span>
+  <p class="lbl">${s.u?s.u:'ripetizioni'}</p>`}
   <h2>${rest?'Poi '+x.n:x.n}</h2>${rest?'':`<div class="mrow">${musHTML(x)}</div>${x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${pe?'':'on'}">✓ Corretto</button><button data-emode="e" class="${pe?'on':''}">✗ Errore comune</button></div>`:''}`}
   <p class="cue">${rest?setLbl:`<b class="lime">${setLbl}</b>${s.no?' · '+s.no:''}<br>${pe?`<span class="etxt">${x.err.txt}</span>`:x.cue}`}</p>
   ${kg}<div class="btns">${btns}</div>
@@ -821,12 +839,13 @@ function vPlay(){
   ${confirmX?`<div class="sheet"><div class="sb"><h2>Interrompere?</h2><p class="mute">Le serie fatte finora (${run.sets}) vengono salvate nello storico.</p><div class="btns"><button class="b2" id="xno">Continua</button><button class="b1" id="xyes">Termina</button></div></div></div>`:''}
   </div>`;
 }
+const RC=2*Math.PI*53,fmtS=n=>n>=60?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`:String(n),restF=()=>run&&run.ph==='rest'&&!run.over?Math.max(0,Math.min(1,(run.end-Date.now())/(run.dur||S.rs*1000))):0;
 function musHTML(x){return(x.m||[]).map(m=>`<span class="mch">${MN[m]}</span>`).join('')+(x.m2||[]).map(m=>`<span class="mch s">${MN[m]}</span>`).join('')}
 function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${sheet}" data-mode="${e?'e':'c'}" aria-label="Animazione ${x.n}${e?', errore comune':''}"></svg><h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
 
-const APP_V='14';
+const APP_V='15';
 async function updateApp(){
   if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
   toast('Aggiorno…');
@@ -1040,12 +1059,13 @@ let wl;async function wake(){try{wl=await navigator.wakeLock?.request('screen')}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run&&run.ph!=='done')wake()});
 function start(key){unlock();wake();run={k:key,n:W[key].wu?'Riscaldamento '+W[key].n.toLowerCase():W[key].n,steps:build(key),i:0,ph:'work',sets:0,t0:Date.now()};save();anim={page:0};draw();toTop()}
 function advance(rest){if(run.i>=run.steps.length-1){finish();return}
-  if(rest>0){run.ph='rest';run.end=Date.now()+rest*1000}else{run.i++;run.ph='work'}save();anim={fade:1};draw()}
+  if(rest>0){run.ph='rest';run.end=Date.now()+rest*1000;run.dur=rest*1000;run.over=0}else{run.i++;run.ph='work'}save();anim={fade:1};draw()}
 function finish(){run.t1=Date.now();run.ph='done';anim={page:0};if(run.sets>0){hist.push({d:run.t0,k:run.k,n:run.n,m:Math.max(1,Math.round((run.t1-run.t0)/60000)),s:run.sets});store.set('hist',hist)}save();draw();try{wl?.release()}catch(e){}}
 let lastS=-1;
-setInterval(()=>{if(!run||run.ph!=='rest')return;const left=Math.ceil((run.end-Date.now())/1000);
-  if(left<=0){beep(990,.45);run.i++;run.ph='work';save();anim={fade:1};draw();return}
-  if(left!==lastS){lastS=left;const el=document.getElementById('bn');if(el){el.textContent=left;el.classList.toggle('long',String(left).length>3)}if(left<=3)beep(660,.15)}},200);
+/* il recupero si ferma a zero: la serie dopo parte solo quando premi Prosegui */
+setInterval(()=>{if(!run||run.ph!=='rest'||run.over)return;const left=Math.ceil((run.end-Date.now())/1000);
+  if(left<=0){run.over=1;lastS=-1;beep(990,.25);setTimeout(()=>beep(1320,.45),300);save();draw();return}
+  if(left!==lastS){lastS=left;const el=document.getElementById('bn');if(el){el.textContent=fmtS(left);if(!RM)el.animate([{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}if(left<=3)beep(660,.15)}},200);
 
 app.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
@@ -1086,8 +1106,8 @@ app.addEventListener('click',e=>{
     case'skip':advance(0);break;
     case'pain':{const e0=run.steps[run.i].e;let j=run.i+1;while(j<run.steps.length&&run.steps[j].e===e0)j++;
       if(j>=run.steps.length)finish();else{run.i=j;run.ph='work';save();draw()}break}
-    case'plus':run.end+=15000;lastS=-1;save();break;
-    case'skipr':run.i++;run.ph='work';save();draw();break;
+    case'plus':if(run.over||run.end<Date.now()){run.end=Date.now()+15000;run.dur=15000;run.over=0}else{run.end+=15000;run.dur=(run.dur||S.rs*1000)+15000}lastS=-1;save();draw();break;
+    case'skipr':run.i++;run.ph='work';run.over=0;save();anim={fade:1};draw();break;
     case'x':confirmX=true;anim={sheet:1};draw();break;
     case'xno':closeSheet(()=>{confirmX=false});break;
     case'xyes':confirmX=false;finish();break;
@@ -1121,14 +1141,15 @@ function fit(svg){try{const k=svg.dataset.ex||svg.dataset.still;let b=null;
     b=b?{x1:Math.min(b.x1,g.x),y1:Math.min(b.y1,g.y),x2:Math.max(b.x2,g.x+g.width),y2:Math.max(b.y2,g.y+g.height)}:{x1:g.x,y1:g.y,x2:g.x+g.width,y2:g.y+g.height}}
   b.y2=Math.max(b.y2,272);const sz=Math.max(190,b.x2-b.x1+36,b.y2-b.y1+30),cx=(b.x1+b.x2)/2;
   svg.setAttribute('viewBox',`${f1(cx-sz/2)} ${f1(b.y2+8-sz)} ${f1(sz)} ${f1(sz)}`)}catch(e){}}
-function loop(now){if(!RM)for(const f of figs)f.s.innerHTML=scene(f.k,now/1000,f.g,null,f.m);requestAnimationFrame(loop)}
+function loop(now){if(!RM)for(const f of figs)f.s.innerHTML=scene(f.k,now/1000,f.g,null,f.m);
+  if(run&&run.ph==='rest'&&!run.over){const rp=document.getElementById('rp');if(rp){const f=restF();rp.style.strokeDashoffset=f1(RC*(1-f));rp.classList.toggle('low',f*(run.dur||0)<5000)}}requestAnimationFrame(loop)}
 
 /* ---------- avvio ---------- */
 function loadState(){
   S=Object.assign({physio:false,rs:75,re:120},store.get('set',{}));
   hist=store.get('hist',[]);kgs=store.get('kg',{});pesi=store.get('peso',{});umori=store.get('umore',{});
   run=store.get('run',null);
-  if(run&&run.ph==='rest'&&run.end<Date.now()){run.i++;run.ph='work'}
+  if(run&&run.ph==='rest'&&run.end<Date.now())run.over=1;
   if(run&&run.i>=run.steps.length){run=null}}
 loadState();
 const vaiUrl=new URLSearchParams(location.search).has('vai');
