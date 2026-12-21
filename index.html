@@ -366,7 +366,27 @@ const DAYS=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','
 const CHIPS=[['A','Gambe A'],['BR','Braccia'],['B','Gambe B'],['BU','Busto'],['AB','Addome'],['VAC','Vacuum']];
 
 /* ---------- stato ---------- */
-const store={get(k,d){try{const v=localStorage.getItem('sp.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sp.'+k,JSON.stringify(v))}catch(e){}}};
+/* Salvataggio doppio: localStorage (immediato) + IndexedDB (conferma la scrittura su disco).
+   Su iPhone localStorage scrive con un po' di ritardo: se l'app viene chiusa subito dopo, le ultime modifiche
+   possono andare perse. All'avvio vince la copia più recente delle due. */
+const KEYS=['set','hist','kg','peso','umore','run','push'];
+const kv=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('allenamento-dati',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tr=(d,m)=>{try{return d.transaction('kv',m,{durability:'strict'})}catch(e){return d.transaction('kv',m)}};
+  return{put:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=tr(d,'readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)})),
+    all:()=>db().then(d=>new Promise((res,rej)=>{const out={},c=tr(d,'readonly').objectStore('kv').openCursor();c.onsuccess=()=>{const x=c.result;if(x){out[x.key]=x.value;x.continue()}else res(out)};c.onerror=()=>rej(c.error)}))}})();
+const pending=new Set();
+const store={get(k,d){try{const v=localStorage.getItem('sp.'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){const t=Date.now();try{localStorage.setItem('sp.'+k,JSON.stringify(v));localStorage.setItem('sp.'+k+'@t',String(t))}catch(e){}
+    const pr=kv.put(k,{v,t}).catch(()=>{}).finally(()=>pending.delete(pr));pending.add(pr)},
+  flush(){return Promise.all([...pending])}};
+async function syncKV(){let changed=false;
+  try{const all=await kv.all();
+    for(const k of KEYS){let ls=null;try{ls=localStorage.getItem('sp.'+k)}catch(e){}
+      const lt=+(localStorage.getItem('sp.'+k+'@t')||0),r=all[k];
+      if(r&&(ls==null||r.t>lt)){try{localStorage.setItem('sp.'+k,JSON.stringify(r.v));localStorage.setItem('sp.'+k+'@t',String(r.t))}catch(e){}changed=true}
+      else if(ls!=null&&(!r||lt>r.t)){const t=lt||Date.now();try{localStorage.setItem('sp.'+k+'@t',String(t))}catch(e){}kv.put(k,{v:JSON.parse(ls),t}).catch(()=>{})}}
+  }catch(e){}
+  return changed}
 let S,hist,kgs,run,tab='today',pick=null,sheet=null,confirmX=false,confirmDel=false;
 let pesi,umori,foto={},wr='3M',moodDay=null,photoSheet=null,confirmPh=false,cmp={p:'fronte'},calMode='v',slDraft=null;
 const app=document.getElementById('app');
@@ -459,12 +479,13 @@ function vPlay(){
 function sheetHTML(){if(!sheet)return'';const x=EX[sheet];
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${sheet}" aria-label="Animazione ${x.n}"></svg><h2>${x.n}</h2><p>${x.cue}</p></div></div>`}
 
-const APP_V='8';
+const APP_V='9';
 async function updateApp(){
   if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
   toast('Aggiorno…');
   try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(e){}
   try{const r=await fetch('sw.js',{cache:'no-store'});if(r.ok){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('allenamento-')).map(k=>caches.delete(k)))}}catch(e){}
+  await store.flush();
   location.reload()}
 
 /* ---------- progressi: peso, umore, foto ---------- */
@@ -713,8 +734,10 @@ app.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.photo&&t.files&&t.files[0]){savePhoto(t.dataset.photo,t.files[0]);return}
   if(t.id==='imp'&&t.files&&t.files[0]){importBackup(t.files[0]);t.value='';return}
   if(t.dataset.cmp){cmp[t.dataset.cmp]=t.value;draw();return}
-  if(t.id==='moodNote'){setDay(t.dataset.mk,{n:t.value.trim()})}
+  if(t.id==='moodNote'){clearTimeout(noteT);setDay(t.dataset.mk,{n:t.value.trim()})}
 });
+let noteT;
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='moodNote'){clearTimeout(noteT);noteT=setTimeout(()=>setDay(t.dataset.mk,{n:t.value.trim()}),400)}});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='pesoF')return;
   const v=parseFloat(document.getElementById('pesoIn').value.replace(',','.'));
   if(!(v>=30&&v<=300)){toast('Scrivi un peso valido, per esempio 78,4');return}
@@ -736,14 +759,17 @@ function fit(svg){try{const k=svg.dataset.ex||svg.dataset.still;let b=null;
 function loop(now){if(!RM)for(const f of figs)f.s.innerHTML=scene(f.k,now/1000,f.g);requestAnimationFrame(loop)}
 
 /* ---------- avvio ---------- */
-S=Object.assign({physio:false,rs:75,re:120},store.get('set',{}));
-hist=store.get('hist',[]);kgs=store.get('kg',{});pesi=store.get('peso',{});umori=store.get('umore',{});
-run=store.get('run',null);
+function loadState(){
+  S=Object.assign({physio:false,rs:75,re:120},store.get('set',{}));
+  hist=store.get('hist',[]);kgs=store.get('kg',{});pesi=store.get('peso',{});umori=store.get('umore',{});
+  run=store.get('run',null);
+  if(run&&run.ph==='rest'&&run.end<Date.now()){run.i++;run.ph='work'}
+  if(run&&run.i>=run.steps.length){run=null}}
+loadState();
 const vaiUrl=new URLSearchParams(location.search).has('vai');
 if(vaiUrl)history.replaceState(null,'',location.pathname);
-if(run&&run.ph==='rest'&&run.end<Date.now()){run.i++;run.ph='work'}
-if(run&&run.i>=run.steps.length){run=null}
 draw();requestAnimationFrame(loop);
+syncKV().then(ch=>{if(ch){loadState();draw()}});
 /* tocco sulla notifica serale: porta all'umore di oggi.
    Arriva in tre modi (indirizzo, messaggio, segnale salvato) per coprire app chiusa, aperta o sospesa. */
 function goMood(){window.caches?.open('vai').then(c=>c.delete('vai')).catch(()=>{});if(run)return;
