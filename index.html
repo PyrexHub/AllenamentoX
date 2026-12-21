@@ -145,6 +145,12 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .pain{display:block;margin:10px auto 0;font-size:13px;color:var(--mute);text-decoration:underline;min-height:40px}
 .hl{list-style:none;margin:20px 0 0;padding:0}
 .hl li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:14px 0}
+.hl li.sw{display:block;position:relative;overflow:hidden;padding:0;transition:height .26s ease,opacity .26s ease}
+.swc{display:flex;justify-content:space-between;gap:12px;padding:14px 0;background:var(--bg);touch-action:pan-y;position:relative;z-index:1;transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.swc.drag{transition:none}
+.swdel{position:absolute;inset:0 0 1px 0;width:100%;background:#e5484d;color:#fff;border:0;display:flex;align-items:center;justify-content:flex-end;gap:7px;padding:0 22px 0 0;font:600 14px Inter,sans-serif;cursor:pointer}
+.swdel svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toast button{background:none;border:0;color:#111;font:700 14px Inter,sans-serif;text-decoration:underline;margin-left:12px;padding:0;cursor:pointer}
 .hl b{font-weight:600}.hl span{color:var(--mute);font-size:14px;text-align:right}
 .set{margin-top:22px;background:var(--card);border-radius:20px;padding:16px}
 .set h3{margin:0 0 4px;font-size:16px}.set p{margin:0 0 12px;font-size:14px;color:var(--mute)}
@@ -931,8 +937,8 @@ function vWarm(){
 }
 function vHist(){
   const f=d=>new Date(d).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
-  return`<div class="w"><p class="eye">Storico</p><span class="big">${hist.length}</span><p class="lbl">allenamenti salvati</p>
-  <ul class="hl">${hist.length?hist.slice().reverse().map(h=>`<li><b>${h.n}<br><span class="mute" style="font-weight:400;font-size:14px">${f(h.d)}</span></b><span>${h.m} min<br>${h.s} serie</span></li>`).join(''):'<li><span>Ancora niente. Finisci la prima seduta e la trovi qui.</span></li>'}</ul></div>`;
+  return`<div class="w"><p class="eye">Storico</p><span class="big">${hist.length}</span><p class="lbl">allenamenti salvati</p>${hist.length?'<p class="mute" style="font-size:13px;margin:6px 0 0">Scorri a sinistra su un allenamento per eliminarlo</p>':''}
+  <ul class="hl">${hist.length?hist.slice().reverse().map(h=>`<li class="sw" data-hd="${h.d}"><button class="swdel" data-hdel="${h.d}" aria-label="Elimina ${h.n} del ${f(h.d)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Elimina</button><div class="swc"><b>${h.n}<br><span class="mute" style="font-weight:400;font-size:14px">${f(h.d)}</span></b><span>${h.m} min<br>${h.s} serie</span></div></li>`).join(''):'<li><span>Ancora niente. Finisci la prima seduta e la trovi qui.</span></li>'}</ul></div>`;
 }
 function vSet(){
   const seg=(k,vals)=>`<div class="segc">${vals.map(v=>`<button data-cfg="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${v} s</button>`).join('')}</div>`;
@@ -982,7 +988,7 @@ function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${sheet}" data-mode="${e?'e':'c'}" aria-label="Animazione ${x.n}${e?', errore comune':''}"></svg><h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
 
-const APP_V='16';
+const APP_V='17';
 async function updateApp(){
   if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
   toast('Aggiorno…');
@@ -1005,7 +1011,29 @@ const sgn=v=>(v>0?'+':v<0?'−':'±')+fkg(Math.abs(v));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wPts=()=>Object.keys(pesi).sort().map(k=>({k,t:kt(k),v:pesi[k]}));
 const wAt=t=>{let b=null;for(const p of wPts()){const d=Math.abs(p.t-t);if(d<=15*864e5&&(!b||d<b.d))b={d,v:p.v}}return b&&b.v};
-function toast(m){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.appendChild(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),220)},2000)}
+/* ---------- swipe per eliminare (Storico) ---------- */
+let swOpen=null,sw=null,undoT=null;
+const swSet=(c,x,anim=true)=>{c.classList.toggle('drag',!anim);c.style.transform=x?`translateX(${x}px)`:''};
+function swClose(){if(swOpen){swSet(swOpen,0);swOpen=null}}
+app.addEventListener('pointerdown',e=>{const c=e.target.closest('.swc');
+  if(!c){if(swOpen&&!e.target.closest('.swdel'))swClose();return}
+  if(swOpen&&swOpen!==c)swClose();
+  const cur=c===swOpen?-116:0;sw={c,x0:e.clientX,y0:e.clientY,base:cur,dx:cur,mode:0,id:e.pointerId}});
+app.addEventListener('pointermove',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x0,dy=e.clientY-sw.y0;
+  if(!sw.mode){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;sw.mode=Math.abs(dx)>Math.abs(dy)?1:-1;if(sw.mode===1)try{sw.c.setPointerCapture(e.pointerId)}catch(_){}}
+  if(sw.mode!==1)return;let x=sw.base+dx;if(x>0)x=x/4;sw.dx=x;swSet(sw.c,x,false)});
+function swEnd(e){if(!sw||e.pointerId!==sw.id)return;const s=sw;sw=null;if(s.mode!==1){if(s.c===swOpen&&s.mode===0)swClose();return}
+  const w=s.c.offsetWidth;
+  if(s.dx<-w*.55){swSet(s.c,-w);delHist(+s.c.parentElement.dataset.hd);return}
+  if(s.dx<-44){swSet(s.c,-116);swOpen=s.c}else{swSet(s.c,0);if(swOpen===s.c)swOpen=null}}
+app.addEventListener('pointerup',swEnd);app.addEventListener('pointercancel',swEnd);
+function delHist(d){const i=hist.findIndex(h=>h.d===d);if(i<0)return;const h=hist[i];swOpen=null;
+  const li=app.querySelector(`li.sw[data-hd="${d}"]`),done=()=>{hist=hist.filter(x=>x!==h);store.set('hist',hist);draw();
+    toast('Allenamento eliminato',{l:'Annulla',f:()=>{if(hist.includes(h))return;hist.splice(Math.min(i,hist.length),0,h);hist.sort((a,b)=>a.d-b.d);store.set('hist',hist);if(tab==='hist')draw();toast('Allenamento ripristinato')}})};
+  if(li&&!RM){const c=li.querySelector('.swc');swSet(c,-li.offsetWidth);li.style.height=li.offsetHeight+'px';li.offsetHeight;li.style.height='0px';li.style.opacity='0';setTimeout(done,270)}else done()}
+function toast(m,act){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;
+  if(act){const b=document.createElement('button');b.textContent=act.l;b.onclick=()=>{d.remove();act.f()};d.appendChild(b)}
+  document.body.appendChild(d);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),220)},act?5000:2000)}
 
 const moodBtns=(cur,k)=>`<div class="moods">${MOOD.map((l,i)=>`<button data-mood="${i+1}" data-mk="${k}" class="${cur===i+1?'on':''}" aria-pressed="${cur===i+1}"><i style="background:${MC[i]}"></i>${l}</button>`).join('')}</div>`;
 function moodCard(){const k=dk(Date.now());if(new Date().getHours()<18||umori[k]?.v)return'';
@@ -1218,6 +1246,7 @@ app.addEventListener('click',e=>{
   if(t.dataset.day){moodDay=t.dataset.day===dk(Date.now())?null:t.dataset.day;slDraft=null;draw();return}
   if(t.dataset.range){wr=t.dataset.range;draw();return}
   if(t.dataset.delw){const k=t.dataset.delw;if(confirm(`Eliminare la pesata del ${fd(kt(k))}?`)){delete pesi[k];store.set('peso',pesi);draw()}return}
+  if(t.dataset.hdel){delHist(+t.dataset.hdel);return}
   if(t.dataset.pv){photoSheet=t.dataset.pv;confirmPh=false;anim={sheet:1};draw();return}
   if(t.dataset.cpose){cmp.p=t.dataset.cpose;draw();return}
   if(t.dataset.pick){pick=t.dataset.pick===todayKey()?null:t.dataset.pick;anim={page:0};draw();return}
