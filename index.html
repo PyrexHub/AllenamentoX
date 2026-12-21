@@ -361,10 +361,10 @@ const seatBack=(x1,y1,x2,y2)=>ln([x1,y1],[x2,y2],10,C.pad);
 const legExtP={hip:[120,172],tor:-98,th:-2,shn:100,ua:100,fa:55};
 const lePad=j=>{const pc=add(j.L1.an,dir(j.L1.sa-90,10));return ln(j.L1.knee,pc,5,C.edge)+Ci(pc,8)};
 const legExtBk=()=>R(92,181,92,11,C.pad,4)+seatBack(103,182,93,104)+ln([140,192],[140,262],8,C.mach)+ln([108,264],[176,264],8,C.mach);
-const pressBk=j=>{const c=add(mid(j.L1.an,j.L1.toe),dir(-35,6));
-  return ln(c,add(c,dir(55,46)),4,C.mach)+ln(add(c,dir(-125,34)),add(c,dir(55,30)),8,C.edge)
+const pressBk=(j,f=-125)=>{const c=add(mid(j.L1.an,j.L1.toe),dir(f+90,6));
+  return ln(c,add(c,dir(f+180,46)),4,C.mach)+ln(add(c,dir(f,34)),add(c,dir(f+180,30)),8,C.edge)
    +seatBack(113,217,26,177)+ln([112,222],[112,264],8,C.mach)+ln([42,190],[42,264],8,C.mach)};
-const pressP={hip:[118,205],tor:-155,ank:[167,171],ft:-125,ua:65,fa:15};
+const pressP={hip:[118,205],tor:-155,ank:[167,171],ft:-97,ua:65,fa:15},pressBk2=j=>pressBk(j,-97);
 const standP={hip:[145,158],tor:-90,th:90,shn:90};
 const plate=j=>Ci(j.A1.wr,11,'#15181c','#7d8792')+Ci(j.A1.wr,3,C.edge,C.edge);
 
@@ -374,11 +374,11 @@ const EX={
  legext1:{n:'Leg extension a una gamba',cue:'Una gamba alla volta, l\'altra resta piegata. Stessa tecnica, niente slanci.',kg:1,
    A:{...legExtP,shn2:100},B:{shn:8},bk:legExtBk,fr:lePad},
  legpress:{n:'Leg press',cue:'Piedi larghi e alti sulla pedana. Spingi senza bloccare le ginocchia e scendi lento. Non stringere le maniglie e non tirare con le braccia.',kg:1,
-   A:pressP,B:{ank:[201,146]},bk:pressBk},
+   A:pressP,B:{ank:[201,146]},bk:pressBk2},
  legpress2:{n:'Leg press piedi stretti',cue:'Piedi stretti al centro della pedana. Spingi senza bloccare le ginocchia, scendi in 3 s.',kg:1,
-   A:pressP,B:{ank:[201,146]},bk:pressBk},
+   A:pressP,B:{ank:[201,146]},bk:pressBk2},
  calfpress:{n:'Calf alla leg press',cue:'Gambe tese, solo l\'avampiede sulla pedana. Spingi con le punte e torna giù allungando il polpaccio.',kg:1,
-   A:{...pressP,ank:[199,146],ft:-130},B:{ft:-78},bk:pressBk},
+   A:{...pressP,ank:[199,146],ft:-130},B:{ft:-78},bk:j=>pressBk(j)},
  legcurl:{n:'Leg curl',cue:'Sdraiato a pancia in giù, anche ferme sulla panca. Porta i talloni verso i glutei e tieni 1–2 s.',kg:1,
    A:{hip:[165,180],tor:182,th:2,shn:2,ftr:80,ua:118,fa:175},B:{shn:-100},
    bk:()=>R(82,192,165,10,C.pad,4)+ln([92,202],[92,264],7,C.mach)+ln([234,202],[234,264],7,C.mach)+ln([92,216],[36,216],5,C.mach),
@@ -388,35 +388,35 @@ const EX={
    bk:()=>R(92,181,90,11,C.pad,4)+seatBack(102,182,88,106)+ln([140,192],[140,262],8,C.mach)+ln([108,264],[176,264],8,C.mach)+R(146,151,34,10,C.pad,4)+ln([180,156],[232,156],5,C.mach)+ln([232,156],[232,264],8,C.mach),
    fr:j=>{const pc=add(j.L1.an,dir(j.L1.sa+90,10));return ln(j.L1.knee,pc,5,C.edge)+Ci(pc,8)}},
  hyper:{n:'Iperestensioni a 45°',cue:'Braccia incrociate sul petto. Scendi piegandoti dall\'anca e risali fino alla linea delle gambe, senza inarcare la schiena.',
-   A:{hip:[150,150],tor:80,th:135,shn:135,ar:1,ua:160,fa:10},B:{tor:-45},
+   A:{hip:[150,150],tor:80,th:135,shn:135,ar:1,ua:160,fa:28},B:{tor:-45},
    bk:j=>{const hp=add(j.hip,dir(45,17)),ap=add(j.L1.an,dir(225,11));
      return ln(hp,[176,264],7,C.mach)+ln(ap,[62,264],6,C.mach)+ln([52,264],[192,264],7,C.mach)+ln([72,244],[104,244],6,C.mach)+Ci(hp,9)+Ci(ap,7)}},
  abd:{n:'Abductor machine',cue:'Schiena appoggiata. Apri le gambe contro i cuscinetti esterni, tieni 1–2 s e rientra lento.',kg:1,draw:(k,t,E,g)=>g?seatedGuide(4+k*28,E):seated(4+k*28,false)},
  add:{n:'Adductor machine',cue:'Parti a gambe aperte e chiudile contro i cuscinetti interni. Riapri lentamente.',kg:1,draw:(k,t,E,g)=>g?seatedGuide(32-k*28,E):seated(32-k*28,true)},
  calfsit:{n:'Calf seduto',cue:'Cuscinetto sulle ginocchia, avampiede sul rialzo. Sali sulle punte e scendi fino in fondo.',kg:1,
-   A:{hip:[130,180],tor:-95,ank:[185,232],ft:20,ua:70,fa:20},B:{ank:[188,226],ft:40},
+   A:{hip:[130,180],tor:-95,ank:[187.7,249.6],ft:-25,ua:70,fa:20},B:{ank:[188.7,232.5],ft:32},
    bk:()=>R(98,188,70,10,C.pad,4)+ln([132,198],[132,264],8,C.mach)+R(190,243,34,25,C.mach,3),
    fr:j=>{const k=add(j.L1.knee,[2,-14]);return ln([k[0]+12,k[1]],[236,k[1]],5,C.mach)+ln([236,k[1]],[236,264],8,C.mach)+R(f1(k[0]-17),f1(k[1]-5),34,10,C.pad,4)}},
  hipthrust:{n:'Hip thrust alla macchina',cue:'Parte alta della schiena sulla panca, piedi a terra. Spingi il bacino in alto e stringi i glutei. Mani appoggiate, senza tirare.',kg:1,
-   A:{sh:[78,182],tor:-162,ank:[205,260],ft:0,ar:1,ua:170,fa:180},B:{tor:-180},
+   A:{sh:[78,182],tor:-140,ank:[205,260],ft:0,ar:1,ua:170,fa:165},B:{tor:-167},
    bk:()=>R(28,196,86,10,C.pad,4)+ln([45,206],[45,264],7,C.mach)+ln([100,206],[100,264],7,C.mach)+ln([226,148],[226,264],8,C.mach),
    fr:j=>{const pc=add(j.hip,dir(j.tor+90,15));return ln(pc,[226,148],5,C.edge)+Ci(pc,9)}},
  curlez:{n:'Curl bilanciere EZ',cue:'Gomiti incollati ai fianchi. Sali senza dondolare col busto, scendi in 3 s.',kg:1,
-   A:{...standP,ua:93,fa:82},B:{ua:86,fa:-102},fr:plate},
+   A:{...standP,ua:93,fa:82},B:{ua:86,fa:-54},fr:plate},
  hammer:{n:'Hammer curl al cavo',cue:'Corda al cavo basso, presa a martello. Gomiti fermi, 1 s di pausa in alto.',kg:1,
-   A:{...standP,ua:93,fa:80},B:{ua:87,fa:-98},
+   A:{...standP,ua:93,fa:80},B:{ua:87,fa:-53},
    bk:j=>R(246,30,14,236,C.mach,3)+Ci([246,250],6)+ln([246,250],j.A1.wr,1.6,C.cab),
    fr:j=>ln(j.A1.wr,add(j.A1.wr,[-3,9]),3.5,C.cab)+ln(j.A1.wr,add(j.A1.wr,[4,9]),3.5,C.cab)},
  conc:{n:'Curl concentrato',cue:'Seduto, gomito appoggiato all\'interno della coscia. Porta il manubrio verso la spalla e scendi lento.',kg:1,
-   A:{hip:[118,215],tor:-50,th:0,shn:90,ua:82,fa:95,ua2:65,fa2:25},B:{fa:-118},
+   A:{hip:[118,215],tor:-50,th:0,shn:90,ua:82,fa:78,ua2:100,fa2:18},B:{fa:-58},
    bk:()=>R(58,226,98,9,C.pad,4)+ln([72,235],[72,264],7,C.mach)+ln([144,235],[144,264],7,C.mach),
    fr:j=>Ci(j.A1.wr,8,'#15181c','#7d8792')},
  push:{n:'Triceps pushdown',cue:'Corda al cavo alto. Gomiti ai fianchi, spingi giù fino a braccia tese e apri la corda in fondo.',kg:1,
-   A:{hip:[140,158],tor:-84,th:92,shn:88,ua:96,fa:-38},B:{fa:82},
+   A:{hip:[140,158],tor:-84,th:88,shn:93,ua:96,fa:-38},B:{fa:82},
    bk:j=>R(244,24,14,242,C.mach,3)+Ci([238,40],6)+ln([238,40],j.A1.wr,1.6,C.cab),
    fr:j=>ln(j.A1.wr,add(j.A1.wr,[-4,10]),3.5,C.cab)+ln(j.A1.wr,add(j.A1.wr,[5,10]),3.5,C.cab)},
  revpush:{n:'Reverse pushdown',cue:'Maniglia singola con presa inversa, un braccio alla volta. Il gomito non si stacca dal fianco.',kg:1,
-   A:{hip:[140,158],tor:-84,th:92,shn:88,ua:96,fa:-38,ua2:94,fa2:88},B:{fa:82},
+   A:{hip:[140,158],tor:-84,th:88,shn:93,ua:96,fa:-38,ua2:94,fa2:88},B:{fa:82},
    bk:j=>R(244,24,14,242,C.mach,3)+Ci([238,40],6)+ln([238,40],j.A1.wr,1.6,C.cab),
    fr:j=>ln(add(j.A1.wr,[-6,1]),add(j.A1.wr,[6,-1]),4,C.edge)},
  chest:{n:'Chest press presa neutra',cue:'Carico leggero. Spingi avanti e torna senza portare i gomiti dietro la linea del petto.',kg:1,
@@ -424,15 +424,15 @@ const EX={
    bk:j=>R(80,203,70,10,C.pad,4)+seatBack(90,200,84,86)+ln([112,213],[112,264],8,C.mach)+ln([115,26],add(j.A1.wr,[0,-9]),5,C.mach),
    fr:j=>ln(add(j.A1.wr,[0,-9]),add(j.A1.wr,[0,9]),5,C.edge)},
  row:{n:'Row alla macchina',cue:'Petto appoggiato, spalle basse. Porta i gomiti indietro vicino al corpo e torna lento.',kg:1,
-   A:{hip:[110,195],tor:-88,th:0,shn:80,ft:-10,ua:4,fa:0},B:{ua:162,fa:-4},
+   A:{hip:[110,195],tor:-88,th:0,shn:80,ft:-10,ua:4,fa:0},B:{ua:147,fa:15},
    bk:j=>R(80,206,62,10,C.pad,4)+ln([110,216],[110,264],8,C.mach)+ln([133,172],[133,264],6,C.mach)+R(128,136,10,38,C.pad,4)+ln([194,222],[194,264],6,C.mach)+R(236,50,12,216,C.mach,3)+ln(j.A1.wr,[236,128],1.6,C.cab),
    fr:j=>ln(add(j.A1.wr,[0,-8]),add(j.A1.wr,[0,8]),5,C.edge)},
  lat:{n:'Lat machine presa stretta',cue:'Solo se il fisioterapista approva i movimenti sopra la testa. Tira la maniglia verso il petto tenendo le spalle basse.',kg:1,
-   A:{hip:[128,205],tor:-100,th:0,shn:90,ua:-80,fa:-82},B:{ua:76,fa:-74},
+   A:{hip:[128,205],tor:-100,th:0,shn:90,ua:-80,fa:-82},B:{ua:76,fa:-62},
    bk:j=>ln([134,16],[252,16],8,C.mach)+ln([252,16],[252,264],10,C.mach)+Ci([134,16],6)+ln([134,16],j.A1.wr,1.6,C.cab)+R(98,215,64,9,C.pad,4)+ln([130,224],[130,264],8,C.mach)+ln([196,189],[252,189],5,C.mach)+R(160,184,36,10,C.pad,4),
    fr:j=>ln(add(j.A1.wr,[-7,-3]),add(j.A1.wr,[7,-3]),4,C.edge)},
  leglift:{n:'Leg lift',cue:'Sdraiato, zona lombare a terra. Alza le gambe tese fino in verticale e scendi lento senza toccare terra.',
-   A:{hip:[160,250],tor:180,th:-6,shn:-6,ftr:-20,ua:2,fa:0},B:{th:-86,shn:-86},bk:()=>R(36,262,232,5,C.pad,2)},
+   A:{hip:[160,250],tor:180,th:-6,shn:-6,ftr:-60,ua:2,fa:0},B:{th:-86,shn:-86},bk:()=>R(36,262,232,5,C.pad,2)},
  crunch:{n:'Crunch a gambe sollevate',cue:'Ginocchia a 90° sollevate. Stacca le spalle da terra espirando, senza tirare la testa con le mani.',
    A:{hip:[168,250],tor:-180,th:-90,shn:0,ftr:-90,ar:1,ua:60,fa:-71},B:{tor:-155},bk:()=>R(36,262,232,5,C.pad,2)},
  twist:{n:'Russian twist',cue:'Busto inclinato indietro, piedi sollevati. Ruota da un lato all\'altro. Senza peso se la spalla dà fastidio, al massimo un disco da 5 kg.',
@@ -462,21 +462,21 @@ const MX={
  calfpress:{m:['calf'],gd:[['k1','a1','t1']],err:{A:{ft:-108},B:{ft:-92},T:[.3,0,.3,0],st:'a1',txt:'Movimento corto e rimbalzato: il polpaccio non si allunga e non si contrae davvero.'}},
  legcurl:{m:['ham'],m2:['calf'],s:-1,gd:[['hip','k1','a1']],err:{B:{hip:[165,166],tor:170,th:14},st:'low',txt:'Bacino che si alza dalla panca: la zona lombare compensa e i femorali lavorano meno.'}},
  legcurlsit:{m:['ham'],m2:['calf'],gd:[['hip','k1','a1']],err:{B:{tor:-72},T:[.45,.05,.7,.25],st:'low',txt:'Busto che si stacca dallo schienale e slancio per chiudere la gamba.'}},
- hyper:{m:['low','glute'],m2:['ham'],gd:[['k1','hip','sh']],err:{B:{tor:-80},st:'low',txt:'Salire oltre la linea delle gambe inarcando la schiena: pressione sulle vertebre lombari.'}},
+ hyper:{m:['low','glute'],m2:['ham'],gd:[['k1','hip','sh']],err:{B:{tor:-68},st:'low',txt:'Salire oltre la linea delle gambe inarcando la schiena: pressione sulle vertebre lombari.'}},
  abd:{m:['abd'],m2:['glute'],err:{T:[.35,0,.3,.15],txt:'Aprire di scatto e lasciar sbattere i pesi: lavora lo slancio, non il muscolo.'}},
  add:{m:['add'],err:{T:[.35,0,.3,.15],txt:'Chiudere di scatto e lasciar tornare le gambe di colpo: lavora lo slancio, non il muscolo.'}},
- calfsit:{m:['calf'],gd:[['k1','a1','t1']],err:{A:{ank:[187,228],ft:30},T:[.3,0,.3,0],st:'a1',txt:'Movimento corto e rimbalzato: il polpaccio non arriva mai in allungamento.'}},
- hipthrust:{m:['glute'],m2:['ham','quad'],gd:[['sh','hip','k1']],err:{B:{tor:-193},st:'low',txt:'Inarcare la zona lombare per salire più in alto invece di spingere con i glutei.'}},
- curlez:{m:['bic'],m2:['brach','fore'],gd:[['sh','e1','w1']],err:{B:{ua:58,fa:-118,tor:-101},T:[.5,.05,.7,.2],st:'low',txt:'Gomiti che avanzano e busto che dondola all\'indietro: lavorano spalla e schiena, non il bicipite.'}},
- hammer:{m:['brach','fore'],m2:['bic'],gd:[['sh','e1','w1']],err:{B:{ua:58,fa:-116,tor:-101},T:[.5,.05,.7,.2],st:'low',txt:'Gomiti che avanzano e busto che dondola: la spalla si carica e il braccio lavora meno.'}},
+ calfsit:{m:['calf'],gd:[['k1','a1','t1']],err:{A:{ank:[186.5,237.6],ft:14},T:[.3,0,.3,0],st:'a1',txt:'Movimento corto e rimbalzato: il polpaccio non arriva mai in allungamento.'}},
+ hipthrust:{m:['glute'],m2:['ham','quad'],gd:[['sh','hip','k1']],err:{B:{tor:-178},st:'low',txt:'Inarcare la zona lombare per salire più in alto invece di spingere con i glutei.'}},
+ curlez:{m:['bic'],m2:['brach','fore'],gd:[['sh','e1','w1']],err:{B:{ua:58,fa:-82,tor:-101},T:[.5,.05,.7,.2],st:'low',txt:'Gomiti che avanzano e busto che dondola all\'indietro: lavorano spalla e schiena, non il bicipite.'}},
+ hammer:{m:['brach','fore'],m2:['bic'],gd:[['sh','e1','w1']],err:{B:{ua:58,fa:-82,tor:-101},T:[.5,.05,.7,.2],st:'low',txt:'Gomiti che avanzano e busto che dondola: la spalla si carica e il braccio lavora meno.'}},
  conc:{m:['bic'],m2:['brach'],one:1,gd:[['sh','e1','w1']],err:{B:{tor:-74,ua:60},T:[.5,.05,.7,.2],st:'sh',txt:'Alzare il busto e staccare il gomito dalla coscia: la spalla tira al posto del bicipite.'}},
- push:{m:['tri'],gd:[['sh','e1','w1']],err:{A:{ua:52,fa:-70,tor:-72},st:'sh',txt:'Gomiti che si staccano dai fianchi e salgono, busto sopra il cavo: lavora la spalla.'}},
- revpush:{m:['tri'],m2:['fore'],one:1,gd:[['sh','e1','w1']],err:{A:{ua:52,fa:-70,tor:-72},st:'sh',txt:'Gomito che si stacca dal fianco e sale: la spalla compensa il tricipite.'}},
- chest:{m:['pec'],m2:['tri','delt'],gd:[['sh','e1','w1']],err:{A:{ua:148,fa:-28},st:'sh',txt:'Gomiti che vanno dietro la linea del petto: la parte anteriore della spalla va in tensione.'}},
- row:{m:['lat','rear'],m2:['bic','trap'],gd:[['sh','e1','w1']],err:{B:{tor:-110},T:[.45,.05,.7,.25],st:'low',txt:'Busto che si stacca dal cuscinetto e tira all\'indietro: lavora la schiena bassa, non i dorsali.'}},
+ push:{m:['tri'],gd:[['sh','e1','w1']],err:{A:{ua:52,fa:-70,tor:-72},B:{ua:80,fa:78},st:'sh',txt:'Gomiti che si staccano dai fianchi e salgono, busto sopra il cavo: lavora la spalla.'}},
+ revpush:{m:['tri'],m2:['fore'],one:1,gd:[['sh','e1','w1']],err:{A:{ua:52,fa:-70,tor:-72},B:{ua:80,fa:78},st:'sh',txt:'Gomito che si stacca dal fianco e sale: la spalla compensa il tricipite.'}},
+ chest:{m:['pec'],m2:['tri','delt'],gd:[['sh','e1','w1']],err:{A:{ua:138,fa:12},st:'sh',txt:'Gomiti che vanno dietro la linea del petto: la parte anteriore della spalla va in tensione.'}},
+ row:{m:['lat','rear'],m2:['bic','trap'],gd:[['sh','e1','w1']],err:{B:{tor:-108,ua:127,fa:-3},T:[.45,.05,.7,.25],st:'low',txt:'Busto che si stacca dal cuscinetto e tira all\'indietro: lavora la schiena bassa, non i dorsali.'}},
  lat:{m:['lat'],m2:['bic','rear'],gd:[['sh','e1','w1']],err:{B:{tor:-118},T:[.45,.05,.7,.25],st:'low',txt:'Busto troppo inclinato indietro e slancio: i dorsali lavorano poco e la schiena compensa.'}},
  leglift:{m:['abs','hipf'],gd:[['sh','hip','a1']],err:{A:{th:3,shn:3},T:[.5,0,.5,.1],st:'low',txt:'Gambe che cadono fino a terra: la zona lombare si stacca e si inarca.'}},
- crunch:{m:['abs'],m2:['obl'],gd:[['head','sh','hip']],err:{B:{tor:-128},st:'neck',txt:'Tirare la testa con le mani e salire troppo: lavorano collo e flessori dell\'anca.'}},
+ crunch:{m:['abs'],m2:['obl'],gd:[['head','sh','hip']],err:{B:{tor:-136},st:'neck',txt:'Tirare la testa con le mani e salire troppo: lavorano collo e flessori dell\'anca.'}},
  twist:{m:['obl'],m2:['abs'],err:{st:1,txt:'Muovere solo le braccia con il busto fermo: gli obliqui non lavorano e la spalla si carica.'}},
  vacuum:{m:['tva']}
 };
@@ -652,7 +652,7 @@ function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${sheet}" data-mode="${e?'e':'c'}" aria-label="Animazione ${x.n}${e?', errore comune':''}"></svg><h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p></div></div>`}
 
-const APP_V='11';
+const APP_V='12';
 async function updateApp(){
   if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
   toast('Aggiorno…');

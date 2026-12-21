@@ -1,5 +1,5 @@
 // Cambia VERSION a ogni modifica dell'app per aggiornare la copia offline.
-const VERSION = 'v11';
+const VERSION = 'v12';
 const CACHE = 'allenamento-' + VERSION;
 const FILES = [
   './',
