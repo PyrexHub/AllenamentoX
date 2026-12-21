@@ -714,7 +714,7 @@ async function syncKV(){let changed=false;
       else if(ls!=null&&(!r||lt>r.t)){const t=lt||Date.now();try{localStorage.setItem('sp.'+k+'@t',String(t))}catch(e){}kv.put(k,{v:JSON.parse(ls),t}).catch(()=>{})}}
   }catch(e){}
   return changed}
-let S,hist,kgs,run,tab='today',pick=null,wpick=null,sheet=null,emode='c',confirmX=false,confirmDel=false,anim=null,pulseSel=null;
+let playEx=null,S,hist,kgs,run,tab='today',pick=null,wpick=null,sheet=null,emode='c',confirmX=false,confirmDel=false,anim=null,pulseSel=null;
 let pesi,umori,foto={},wr='3M',moodDay=null,photoSheet=null,confirmPh=false,cmp={p:'fronte'},calMode='v',slDraft=null;
 const app=document.getElementById('app');
 
@@ -802,6 +802,8 @@ function vPlay(){
     <p class="cue">${W[run.k]?.wu?'Riscaldamento fatto. Ora puoi passare alla seduta.':'Salvato nello storico. Stretching adesso, poi EAA 10 g dopo l\'allenamento come da piano.'}</p>
     <div class="btns"><button class="b1" id="home">Torna a oggi</button></div></div></div>`;
   const rest=run.ph==='rest',s=rest?st[i+1]:st[i],x=EX[s.e];
+  if(playEx!==s.e){playEx=s.e;emode='c'}
+  const pe=!rest&&emode==='e'&&x.err;
   const nb=st[st.length-1].b+1,segs=Array.from({length:nb},(_,b)=>{const tot=st.filter(z=>z.b===b).length,dn=st.filter((z,zi)=>z.b===b&&(zi<i||(zi===i&&rest))).length;return`<i><span style="width:${dn/tot*100}%"></span></i>`}).join('');
   const setLbl=`${s.giro?'Giro':'Serie'} ${s.set} di ${s.of}${s.side?' · '+s.side:''}`;
   const num=rest?Math.max(0,Math.ceil((run.end-Date.now())/1000)):s.r;
@@ -809,11 +811,11 @@ function vPlay(){
   const btns=rest?`<button class="b2" id="plus">+15 s</button><button class="b3" id="skipr">Vai</button>`
     :`<button class="b2" id="skip">Salta</button><button class="b1" id="ok">Serie fatta</button>`;
   return`<div class="play"><div class="top"><button class="xx" id="x" aria-label="Esci">×</button><div class="seg">${segs}</div></div>
-  <div class="stage"><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${s.e}" aria-label="Animazione ${x.n}"></svg></div>
+  <div class="stage"><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${s.e}" data-mode="${pe?'e':'c'}" aria-label="Animazione ${x.n}${pe?', errore comune':''}"></svg></div>
   <div class="pb"><span class="big ${String(num).length>3?'long':''}" id="bn">${num}</span>
   <p class="lbl">${rest?'Recupero · secondi':`${s.u?s.u:'ripetizioni'}`}</p>
-  <h2>${rest?'Poi '+x.n:x.n}</h2>${rest?'':`<div class="mrow">${musHTML(x)}</div>`}
-  <p class="cue">${rest?setLbl:`<b class="lime">${setLbl}</b>${s.no?' · '+s.no:''}<br>${x.cue}`}</p>
+  <h2>${rest?'Poi '+x.n:x.n}</h2>${rest?'':`<div class="mrow">${musHTML(x)}</div>${x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${pe?'':'on'}">✓ Corretto</button><button data-emode="e" class="${pe?'on':''}">✗ Errore comune</button></div>`:''}`}
+  <p class="cue">${rest?setLbl:`<b class="lime">${setLbl}</b>${s.no?' · '+s.no:''}<br>${pe?`<span class="etxt">${x.err.txt}</span>`:x.cue}`}</p>
   ${kg}<div class="btns">${btns}</div>
   ${!rest&&s.e!=='vacuum'?'<button class="pain" id="pain">Dolore alla spalla? Fermati e salta l\'esercizio</button>':''}</div>
   ${confirmX?`<div class="sheet"><div class="sb"><h2>Interrompere?</h2><p class="mute">Le serie fatte finora (${run.sets}) vengono salvate nello storico.</p><div class="btns"><button class="b2" id="xno">Continua</button><button class="b1" id="xyes">Termina</button></div></div></div>`:''}
@@ -824,7 +826,7 @@ function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><svg viewBox="0 0 300 300" data-fit="1" data-glow="0" data-ex="${sheet}" data-mode="${e?'e':'c'}" aria-label="Animazione ${x.n}${e?', errore comune':''}"></svg><h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
 
-const APP_V='13';
+const APP_V='14';
 async function updateApp(){
   if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
   toast('Aggiorno…');
