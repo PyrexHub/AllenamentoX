@@ -171,15 +171,19 @@ const persp=(f,n,r)=>{const t=1/Math.tan(f/2);return new Float32Array([t,0,0,0,0
 const ortho=(s,n,r)=>new Float32Array([1/s,0,0,0,0,1/s,0,0,0,0,-2/(r-n),0,0,0,-(r+n)/(r-n),1]);
 
 let gl,cv,P={},ni=0,vaoB,vaoE,bufE,fbo,SM=1024,ok=false,onlost=null,bin=null;
-function prog(n){const[v,f]=SRC[n],p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;precision highp int;\n'+s);gl.compileShader(h);gl.attachShader(p,h);
-    if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(n+': '+gl.getShaderInfoLog(h))}
-  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(n+': '+gl.getProgramInfoLog(p));
+/* gli shader si compilano tutti insieme in sottofondo: mai aspettarli bloccando la pagina */
+function avvia(n){const[v,f]=SRC[n],p=gl.createProgram(),hs=[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].map(([t,s])=>{const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;precision highp int;\n'+s);gl.compileShader(h);gl.attachShader(p,h);return h});gl.linkProgram(p);return{n,p,hs}}
+function prog({n,p,hs}){
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(n+': '+gl.getProgramInfoLog(p)+hs.map(h=>gl.getShaderInfoLog(h)||'').join(' '));
   const u={p};for(let i=0,c=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<c;i++){const a=gl.getActiveUniform(p,i),k=a.name.replace(/\[0\]$/,'');u[k]=gl.getUniformLocation(p,a.name)}return u}
-function setup(){
+async function setup(){
   cv=document.createElement('canvas');cv.width=cv.height=16;gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl)throw Error('niente webgl2');
-  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false;onlost&&onlost(false)});cv.addEventListener('webglcontextrestored',()=>{try{build();ok=true;onlost&&onlost(true)}catch(e){}});build()}
-function build(){
-  P={};for(const k in SRC)P[k]=prog(k);
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false;onlost&&onlost(false)});cv.addEventListener('webglcontextrestored',()=>build().then(()=>{ok=true;onlost&&onlost(true)}).catch(()=>{}));await build()}
+const pausa=ms=>new Promise(r=>setTimeout(r,ms));
+async function build(){
+  const at=Object.keys(SRC).map(avvia),x=gl.getExtension('KHR_parallel_shader_compile'),t0=performance.now();P={};
+  if(x)while(performance.now()-t0<6000&&!at.every(a=>gl.getProgramParameter(a.p,x.COMPLETION_STATUS_KHR)))await pausa(8);
+  for(const a of at){P[a.n]=prog(a);if(!x)await pausa(0)}
   const h=new Uint32Array(bin.slice(0,8)),n=h[0];ni=h[1];let o=8;const sl=b=>{const r=bin.slice(o,o+b);o+=b;return r},pos=sl(n*6),nor=new Uint8Array(sl(n*3)),ao=new Uint8Array(sl(n)),bi=sl(n*4),bw=sl(n*4),mi=sl(n*4),mw=sl(n*4),ix=sl(ni*2);
   const pf=new Float32Array(n*3),pi=new Int16Array(pos);for(let i=0;i<n*3;i++)pf[i]=pi[i]/200;
   vaoB=gl.createVertexArray();gl.bindVertexArray(vaoB);const vb=(d,l,s,t,nm,int)=>{gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);gl.enableVertexAttribArray(l);int?gl.vertexAttribIPointer(l,s,t,0,0):gl.vertexAttribPointer(l,s,t,nm,0,0)};
@@ -210,5 +214,5 @@ function render(sc,cam,w,h,fl=true){
   if(fl){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);com(P.floor);gl.uniform3fv(P.floor.uC,[cam.c[0],0,cam.c[2]]);gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
   return q=>{const x=VP[0]*q[0]+VP[4]*q[1]+VP[8]*q[2]+VP[12],Y=VP[1]*q[0]+VP[5]*q[1]+VP[9]*q[2]+VP[13],W=VP[3]*q[0]+VP[7]*q[1]+VP[11]*q[2]+VP[15];return[(x/W*.5+.5)*w,(.5-Y/W*.5)*h]}}
 window.Corpo3D={V,fr,half,app,rot3:(R,k,a)=>R.map(c=>rot(c,k,a*D)),skeleton,Kit,render,LEN,presa,get ready(){return ok},get canvas(){return cv},
-  async init(url,lost){onlost=lost;const r=await fetch(url);if(!r.ok)throw Error('corpo.bin '+r.status);bin=await r.arrayBuffer();setup();ok=true}};
+  async init(url,lost){onlost=lost;const r=await(typeof url==='string'?fetch(url):url);if(!r.ok)throw Error('corpo.bin '+r.status);bin=await r.arrayBuffer();await setup();ok=true}};
 })();
