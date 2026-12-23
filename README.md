@@ -6,6 +6,14 @@ Funziona anche offline. Storico e pesi restano salvati solo sul telefono.
 
 Quando si modifica l'app, aumentare `VERSION` in `sw.js` e `APP_V` in `index.html`.
 
+## Manichino 3D
+
+- `corpo3d.js`: scheletro, pelle e disegno in WebGL2 (nessuna libreria)
+- `esercizi3d.js`: attrezzi, impugnature e inquadratura di ogni esercizio, a partire dalle pose 2D di `index.html`
+- `corpo.bin`: il modello, generato da `python3 tools/corpo.py` (servono numpy, scipy e scikit-image)
+
+Se il telefono non regge il 3D, l'app usa da sola le figure semplici.
+
 ## Notifica delle 22
 
 La invia ogni sera `.github/workflows/notifica.yml` (script in `push/invia.js`).
