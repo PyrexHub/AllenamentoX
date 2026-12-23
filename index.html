@@ -450,7 +450,7 @@ const EX={
    bk:()=>R(92,181,90,11,C.pad,4)+seatBack(102,182,88,106)+ln([140,192],[140,262],8,C.mach)+ln([108,264],[176,264],8,C.mach)+R(146,151,34,10,C.pad,4)+ln([180,156],[232,156],5,C.mach)+ln([232,156],[232,264],8,C.mach),
    fr:j=>{const pc=add(j.L1.an,dir(j.L1.sa+90,10));return ln(j.L1.knee,pc,5,C.edge)+Ci(pc,8)}},
  hyper:{n:'Iperestensioni a 45°',cue:'Braccia incrociate sul petto. Scendi piegandoti dall\'anca e risali fino alla linea delle gambe, senza inarcare la schiena.',
-   A:{hip:[150,150],tor:80,th:135,shn:135,ar:1,ua:160,fa:28},B:{tor:-45},
+   A:{hip:[150,150],tor:60,th:135,shn:135,ar:1,ua:160,fa:28},B:{tor:-45},
    bk:j=>{const hp=add(j.hip,dir(45,17)),ap=add(j.L1.an,dir(225,11));
      return ln(hp,[176,264],7,C.mach)+ln(ap,[62,264],6,C.mach)+ln([52,264],[192,264],7,C.mach)+ln([72,244],[104,244],6,C.mach)+Ci(hp,9)+Ci(ap,7)}},
  abd:{n:'Abductor machine',cue:'Schiena appoggiata. Apri le gambe contro i cuscinetti esterni, tieni 1–2 s e rientra lento.',kg:1,draw:(k,t,E,g)=>g?seatedGuide(4+k*28,E):seated(4+k*28,false)},
@@ -677,7 +677,7 @@ function sidelegs(k,t,E,g){const a=(E?62:36)*k,hr=BV.hr,kr=add(hr,dir(90-a,48)),
   const feet=`<ellipse cx="136" cy="262" rx="5" ry="6" fill="url(#mqn)" stroke="#0d0f12"/><ellipse cx="${f1(ar[0]+dir(90-a,4)[0])}" cy="${f1(ar[1]+dir(90-a,4)[1])}" rx="5" ry="6" fill="url(#mqn)" stroke="#0d0f12" transform="rotate(${f1(-a)} ${f1(ar[0])} ${f1(ar[1])})"/>`;
   return mat()+`<g transform="${tf}">`+standFig([[BV.sl,[122,62],UA],[[122,62],[124,26],FA],{c:[124,22],r:5.5}],[[BV.sr,[190,128],UA],[[190,128],[168,158],FA],{c:[166,160],r:5.5}],'','',{legs,feet,tm:[['abd',[[171,150],[166,156],[164,170],[169,178],[174,168]]]]})+'</g>'}
 /* piegamenti inclinati: piedi fermi, corpo dritto, mani sulle parallele */
-const pbFix=p=>{const fa=p.tor+100,an=add([40,264],dir(fa,-LG.ft));return{...p,hip:add(an,dir(p.tor,106)),ank:an,ft:fa,wt:BAR}};
+const pbFix=p=>{const fa=p.tor+100,an=add([100,264],dir(fa,-LG.ft));return{...p,hip:add(an,dir(p.tor,106)),ank:an,ft:fa,wt:BAR}};
 
 const HX={
  gsquat:{n:'Goblet squat',cue:'Manubrio tenuto in verticale contro il petto. Scendi in 3 s spingendo il bacino indietro e risali spingendo coi talloni.',
@@ -756,7 +756,7 @@ const HX={
  pushbar:{n:'Piegamenti inclinati alle parallele',cue:'Mani sulle parallele con presa neutra, corpo dritto e piedi indietro. Scendi finché i gomiti arrivano all\'altezza del busto e spingi.',
    m:['pec','tri'],m2:['delt','serr'],gd:[['sh','e1','w1']],T:[1.8,.3,1.2,.5],
    fx:['Gomiti vicini al corpo, a circa 30–45°','Scendi solo finché i gomiti arrivano alla linea del busto, non oltre','Corpo dritto come una tavola, addome contratto'],
-   P:mkP({tor:-36,cv:0},{tor:-51},pbFix),
+   P:mkP({tor:-58,cv:0},{tor:-66},pbFix),
    bk:()=>R(182,163,52,7,C.edge,3)+ln([226,170],[226,266],6,C.mach)+ln([192,170],[192,266],6,C.mach),
    err:{A:{cv:8},B:{cv:8},st:'low',txt:'Bacino che cede verso il basso: addome e glutei contratti, corpo dritto come una tavola.'}},
  row1:{n:'Rematore a un braccio',cue:'Ginocchio e mano dello stesso lato appoggiati sulla panca o sul divano. Tira il manubrio verso il fianco portando il gomito indietro.',
@@ -764,7 +764,7 @@ const HX={
    fx:['Tira col gomito verso la tasca dei pantaloni','Spalla bassa, lontana dall\'orecchio','Busto fermo: non ruotare per tirare'],
    A:{hip:[112,170],tor:-25,ank:[118,264],ft:0,ank2:[95,210],ft2:90,ua:90,fa:90,wt2:[187,214],shr:0},B:{ua:200,fa:100},
    bk:()=>R(96,214,136,10,C.pad,4)+ln([106,224],[106,264],6,C.mach)+ln([222,224],[222,264],6,C.mach),fr:j=>dbl(j.A1.wr),
-   err:{B:{shr:7,tor:-31,ua:192},st:'neck',txt:'Spalla che sale verso l\'orecchio e busto che ruota per tirare: tira col gomito verso il fianco, spalla bassa.'}},
+   err:{B:{shr:7,tor:-27.5,ua:194},st:'neck',txt:'Spalla che sale verso l\'orecchio e busto che ruota per tirare: tira col gomito verso il fianco, spalla bassa.'}},
  pullup:{n:'Trazioni presa neutra',cue:'Solo con l\'ok del fisioterapista per i movimenti sopra la testa. Presa neutra, scapole basse, sali finché il mento arriva alla sbarra e scendi lento. Se non riesci, fai solo la discesa lenta.',
    m:['lat'],m2:['bic','brach','romb'],gd:[['sh','e1','w1']],T:[1.4,.5,2.4,.6],
    fx:['Prima di piegare le braccia abbassa le scapole','Discesa lenta in 3 s, senza lasciarti cadere','Niente slanci con le gambe'],
@@ -1029,12 +1029,13 @@ function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button>${figHTML(sheet,{mode:e?'e':'c',ctl:1})}<h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
 
-const APP_V='18';
+const APP_V='19';
 async function updateApp(){
   if(!navigator.onLine){toast("Serve internet per aggiornare l'app");return}
   toast('Aggiorno…');
-  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg)await reg.update()}catch(e){}
-  try{const r=await fetch('sw.js',{cache:'no-store'});if(r.ok){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('allenamento-')).map(k=>caches.delete(k)))}}catch(e){}
+  /* aspetta che la versione nuova sia scaricata e attiva; quella vecchia resta finche' non serve piu' */
+  try{const reg=await navigator.serviceWorker?.getRegistration();if(reg){await reg.update();const w=reg.installing||reg.waiting;
+    if(w)await new Promise(ok=>{const t=setTimeout(ok,15000);w.onstatechange=()=>{if(w.state==='activated'||w.state==='redundant'){clearTimeout(t);ok()}};if(reg.waiting)reg.waiting.postMessage('attiva')})}}catch(e){}
   await store.flush();
   location.reload()}
 
@@ -1423,7 +1424,9 @@ try{navigator.storage?.persist?.()}catch(e){}
 
 /* ---------- offline e aggiornamenti ---------- */
 if('serviceWorker' in navigator){
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  const riempi=()=>navigator.serviceWorker.ready.then(r=>r.active.postMessage('riempi')).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',riempi);
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{if(r.waiting)r.waiting.postMessage('attiva');riempi()}).catch(()=>{}));
 }
 </script>
 </body>

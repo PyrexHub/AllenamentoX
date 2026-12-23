@@ -1,5 +1,5 @@
 // Cambia VERSION a ogni modifica dell'app per aggiornare la copia offline.
-const VERSION = 'v18';
+const VERSION = 'v19';
 const CACHE = 'allenamento-' + VERSION;
 const FILES = [
   './',
@@ -16,24 +16,33 @@ const FILES = [
 // Manichino 3D: se non si scarica subito, l'app funziona lo stesso con le figure semplici.
 const FILES3D = ['corpo3d.js', 'esercizi3d.js', 'corpo.bin'].map(f => f + '?v=' + VERSION.slice(1));
 
-// Scarica solo quello che manca: ripara anche la copia offline svuotata da "Aggiorna adesso".
+// Scarica solo quello che manca, cosi' una copia offline incompleta si ripara da sola.
+const mancanti = async (c, l) => (await Promise.all(l.map(async f => (await c.match(f)) ? null : f))).filter(Boolean);
 async function fill() {
-  const c = await caches.open(CACHE), manca = async l => (await Promise.all(l.map(async f => (await c.match(f)) ? null : f))).filter(Boolean);
-  await c.addAll((await manca(FILES)).map(f => new Request(f, { cache: 'no-cache' })));
-  await Promise.allSettled((await manca(FILES3D)).map(f => c.add(f)));
+  const c = await caches.open(CACHE);
+  await c.addAll((await mancanti(c, FILES)).map(f => new Request(f, { cache: 'no-cache' })));
+  await Promise.allSettled((await mancanti(c, FILES3D)).map(f => c.add(f)));
+}
+// Le copie delle versioni vecchie si buttano solo quando quella nuova e' completa.
+async function pulisci() {
+  if ((await mancanti(await caches.open(CACHE), FILES)).length) return;
+  const keys = await caches.keys();
+  await Promise.all(keys.filter(k => k.startsWith('allenamento-') && k !== CACHE).map(k => caches.delete(k)));
 }
 
 self.addEventListener('install', e => {
-  e.waitUntil(fill().then(() => self.skipWaiting()));
+  self.skipWaiting();
+  e.waitUntil(fill());
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('allenamento-') && k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-      .then(() => fill().catch(() => {}))
-  );
+  e.waitUntil(pulisci().catch(() => {}).then(() => self.clients.claim()));
+});
+
+// 'riempi': la pagina, appena aperta, fa completare la copia offline (una versione vecchia puo' averla svuotata).
+self.addEventListener('message', e => {
+  if (e.data === 'attiva') self.skipWaiting();
+  if (e.data === 'riempi') e.waitUntil(fill().then(() => pulisci()).catch(() => {}));
 });
 
 // Pagina: prima la rete (così prendi sempre l'ultima versione), offline la copia salvata.
@@ -43,11 +52,11 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (req.mode === 'navigate') {
     const net = fetch(req, { cache: 'no-cache' });
-    e.waitUntil(net.then(() => fill()).catch(() => {}));
+    e.waitUntil(net.then(() => fill()).then(() => pulisci()).catch(() => {}));
     e.respondWith(
       net
         .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./', copy)); } return res; })
-        .catch(() => caches.match('./'))
+        .catch(() => caches.open(CACHE).then(c => c.match('./')).then(hit => hit || caches.match('./')))
     );
     return;
   }

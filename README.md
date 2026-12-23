@@ -10,7 +10,9 @@ Quando si modifica l'app, aumentare `VERSION` in `sw.js` e `APP_V` in `index.htm
 
 - `corpo3d.js`: scheletro, pelle e disegno in WebGL2 (nessuna libreria)
 - `esercizi3d.js`: attrezzi, impugnature e inquadratura di ogni esercizio, a partire dalle pose 2D di `index.html`
-- `corpo.bin`: il modello, generato da `python3 tools/corpo.py` (servono numpy, scipy e scikit-image)
+- `corpo.bin`: il modello, generato da `python3 tools/corpo.py` (servono numpy e scipy)
+
+Il corpo parte dalla mesh di base di [MakeHuman](https://github.com/makehumancommunity/makehuman), rilasciata in CC0 (pubblico dominio).
 
 Se il telefono non regge il 3D, l'app usa da sola le figure semplici.
 
