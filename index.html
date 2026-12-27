@@ -476,7 +476,7 @@ const EX={
    A:{hip:[130,180],tor:-95,ank:[187.7,249.6],ft:-25,ua:70,fa:20},B:{ank:[188.7,232.5],ft:32},
    bk:()=>R(98,188,70,10,C.pad,4)+ln([132,198],[132,264],8,C.mach)+R(190,243,34,25,C.mach,3),
    fr:j=>{const k=add(j.L1.knee,[2,-14]);return ln([k[0]+12,k[1]],[236,k[1]],5,C.mach)+ln([236,k[1]],[236,264],8,C.mach)+R(f1(k[0]-17),f1(k[1]-5),34,10,C.pad,4)}},
- hipthrust:{n:'Hip thrust alla macchina',cue:'Parte alta della schiena sulla panca, piedi a terra. Spingi il bacino in alto e stringi i glutei. Mani appoggiate, senza tirare.',kg:1,
+ hipthrust:{n:'Hip thrust alla macchina',cue:'Parte alta della schiena sulla panca, piedi a terra, mento verso il petto e costole basse. Spingi con i glutei e fermati quando busto e cosce sono in linea: più su lavora la schiena.',kg:1,
    A:{sh:[78,182],tor:-140,ank:[205,260],ft:0,ar:1,ua:170,fa:165},B:{tor:-167},
    bk:()=>R(28,196,86,10,C.pad,4)+ln([45,206],[45,264],7,C.mach)+ln([100,206],[100,264],7,C.mach)+ln([226,148],[226,264],8,C.mach),
    fr:j=>{const pc=add(j.hip,dir(j.tor+90,15));return ln(pc,[226,148],5,C.edge)+Ci(pc,9)}},
@@ -728,7 +728,7 @@ const HX={
    fx:['Movimento del bacino all\'indietro, non della schiena in avanti','Schiena dritta: scendi solo finché resta dritta','Manubri vicini alle gambe per tutta la discesa'],
    A:{hip:[145,158],tor:-90,ank:[150,264],ft:0,ua:90,fa:90,cv:0,hd:0},B:{hip:[124,168],tor:-22},fr:j=>dbl(j.A1.wr),
    err:{B:{cv:-9,hd:-25},st:'low',txt:'Schiena che si arrotonda per scendere di più: scendi solo finché resta dritta, spingendo il bacino indietro.'}},
- hipthr1:{n:'Hip thrust sul divano',cue:'Parte alta della schiena sul bordo del divano, manubrio appoggiato sul bacino e tenuto con le mani. Spingi il bacino in alto e stringi i glutei 2 s.',
+ hipthr1:{n:'Hip thrust sul divano',cue:'Parte alta della schiena sul bordo del divano, manubrio sul bacino, mento verso il petto e costole basse. Stringi i glutei 2 s e fermati quando busto e cosce sono in linea: più su lavora la schiena.',
    m:['glute'],m2:['ham'],gd:[['sh','hip','k1']],T:[1,1,1.4,.5],
    fx:['2 s di pausa in alto stringendo forte i glutei','Mento verso il petto, sguardo in avanti','Ginocchia sopra le caviglie quando sei in alto'],
    P:mkP({sh:[78,190],tor:-140,ank:[205,262],ft:0},{tor:-167},p=>{const j=joints({...p,ua:0,fa:0});return{...p,wt:add(j.hip,dir(p.tor+90,16))}}),
@@ -896,7 +896,7 @@ const CHIPS=[['R','Riscaldamento'],['A','Gambe A'],['BR','Braccia'],['B','Gambe 
 /* Salvataggio doppio: localStorage (immediato) + IndexedDB (conferma la scrittura su disco).
    Su iPhone localStorage scrive con un po' di ritardo: se l'app viene chiusa subito dopo, le ultime modifiche
    possono andare perse. All'avvio vince la copia più recente delle due. */
-const KEYS=['set','hist','kg','peso','umore','run','sosp','push'];
+const KEYS=['set','hist','kg','kgser','peso','umore','run','sosp','push'];
 const kv=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('allenamento-dati',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   const tr=(d,m)=>{try{return d.transaction('kv',m,{durability:'strict'})}catch(e){return d.transaction('kv',m)}};
   return{put:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=tr(d,'readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error)})),
@@ -914,7 +914,7 @@ async function syncKV(){let changed=false;
       else if(ls!=null&&(!r||lt>r.t)){const t=lt||Date.now();try{localStorage.setItem('sp.'+k+'@t',String(t))}catch(e){}kv.put(k,{v:JSON.parse(ls),t}).catch(()=>{})}}
   }catch(e){}
   return changed}
-let playEx=null,S,hist,kgs,run,sosp=null,nuovo=null,tab='today',pick=null,wpick=null,sheet=null,emode='c',confirmX=false,salta=false,confirmDel=false,anim=null,pulseSel=null;
+let playEx=null,S,hist,kgs,kser={},run,sosp=null,nuovo=null,tab='today',pick=null,wpick=null,sheet=null,emode='c',confirmX=false,salta=false,confirmDel=false,anim=null,pulseSel=null;
 let pesi,umori,foto={},wr='3M',moodDay=null,photoSheet=null,confirmPh=false,cmp={p:'fronte'},calMode='v',slDraft=null;
 const app=document.getElementById('app');
 
@@ -1030,7 +1030,8 @@ function vPlay(){
   const nb=Math.max(...st.map(z=>z.b))+1,segs=Array.from({length:nb},(_,b)=>{const tot=st.filter(z=>z.b===b).length,dn=st.filter((z,zi)=>z.b===b&&(zi<i||(zi===i&&rest))).length;return`<i><span style="width:${dn/tot*100}%"></span></i>`}).join('');
   const setLbl=`${s.giro?'Giro':'Serie'} ${s.set} di ${s.of}${s.side?' · '+s.side:''}`;
   const num=rest?(run.over?0:Math.max(0,Math.ceil((run.end-Date.now())/1000))):s.r;
-  const kg=!rest&&x.kg?`<div class="kg"><button data-kg="-2.5" aria-label="Meno peso">−</button><label class="kgv"><input id="kgIn" data-kgi="${s.e}" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" aria-label="Peso in kg per ${x.n}" value="${fkq(kgs[s.e]??0)}" style="width:${kgW(fkq(kgs[s.e]??0))}"> kg<small>${kgs[s.e]!=null?'salvato · tocca il numero per scriverlo':'tocca il numero e scrivi il peso'}</small></label><button data-kg="2.5" aria-label="Più peso">+</button></div>`:'';
+  const w=x.kg?kgOf(s):null;
+  const kg=!rest&&w?`<div class="kg"><button data-kg="-2.5" aria-label="Meno peso">−</button><label class="kgv"><input id="kgIn" data-kgi="${s.e}" data-kgn="${s.set}" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" aria-label="Peso in kg per ${x.n}, serie ${s.set}" value="${fkq(w.v)}" style="width:${kgW(fkq(w.v))}"> kg<small id="kgNo">${w.t}</small></label><button data-kg="2.5" aria-label="Più peso">+</button></div>`:'';
   const btns=rest?`<button class="b2" id="plus">+15 s</button><button class="${run.over?'b1 go':'b3'}" id="skipr">Prosegui</button>`
     :`<button class="b2" id="skip">Salta</button><button class="b1" id="ok">Serie fatta</button>`;
   return`<div class="play"><div class="top"><button class="xx" id="x" aria-label="Esci">×</button><div class="seg">${segs}</div></div>
@@ -1039,9 +1040,9 @@ function vPlay(){
   :`<div class="pb"><span class="big ${String(num).length>3?'long':''}" id="bn">${num}</span>
   <p class="lbl">${s.u?s.u:'ripetizioni'}</p>`}
   <h2>${rest?'Poi '+x.n:x.n}</h2>${rest?'':`<div class="mrow">${musHTML(x)}</div>${x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${pe?'':'on'}">✓ Corretto</button><button data-emode="e" class="${pe?'on':''}">✗ Errore comune</button></div>`:''}`}
-  <p class="cue">${rest?setLbl:`<b class="lime">${setLbl}</b>${s.no?' · '+s.no:''}<br>${pe?`<span class="etxt">${x.err.txt}</span>`:x.cue}`}</p>
+  <p class="cue">${rest?setLbl+(w&&w.v?` · <b class="lime">${fkq(w.v)} kg</b>`:''):`<b class="lime">${setLbl}</b>${s.no?' · '+s.no:''}<br>${pe?`<span class="etxt">${x.err.txt}</span>`:x.cue}`}</p>
   ${kg}<div class="btns">${btns}</div>
-  ${!rest&&s.e!=='vacuum'?'<button class="pain" id="pain">Dolore alla spalla? Fermati e salta l\'esercizio</button>':''}
+  ${!rest&&s.e!=='vacuum'?'<button class="pain" id="pain">Dolore? Fermati e salta l\'esercizio</button>':''}
   ${rest&&s.e!==st[i].e&&rinvii(i+1).length?'<button class="pain" id="skip">'+occ()+' Fallo dopo</button>':''}</div>
   ${saltaHTML()}
   ${confirmX?`<div class="sheet"><div class="sb"><button class="xx" id="xno" aria-label="Continua l'allenamento">×</button><h2>Vuoi uscire?</h2><p class="mute">Puoi mettere in pausa e riprendere da qui quando vuoi, anche domani o dopo aver chiuso l'app.</p><div class="btns col"><button class="b1" id="xpausa">Esci e riprendi dopo</button><button class="b2" id="xyes">${run.sets?`Termina e salva le serie fatte (${run.sets})`:'Termina senza salvare'}</button></div></div></div>`:''}
@@ -1053,7 +1054,7 @@ function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button>${figHTML(sheet,{mode:e?'e':'c',ctl:1})}<h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
 
-const APP_V='23';
+const APP_V='24';
 document.documentElement.style.setProperty('--mini',`url(mini.webp?v=${APP_V})`);
 let aggiorno=false;
 async function updateApp(){
@@ -1080,6 +1081,15 @@ const mk=t=>dk(t).slice(0,7);
 const mlab=m=>{const[a,b]=m.split('-').map(Number);const s=new Date(a,b-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});return s[0].toUpperCase()+s.slice(1)};
 const fkg=v=>v.toLocaleString('it-IT',{minimumFractionDigits:1,maximumFractionDigits:1});
 /* carichi degli esercizi: fino a due decimali (12,5 · 11,25) */
+/* peso di ogni serie: kser[esercizio][serie]={v: peso, t: allenamento in cui e' stato messo, p: peso della volta prima}.
+   kgs tiene l'ultimo peso usato, per chi arriva dalle versioni con un peso solo */
+function kgOf(s){const q=kser[s.e]||{},r=q[s.set];
+  if(r){const p=r.t===run.t0?r.p:r.v,d=p==null?0:Math.round((r.v-p)*100)/100;return{v:r.v,t:p==null?'salvato per questa serie':`scorsa volta: ${fkq(p)} kg${d?` · oggi ${d>0?'+':'−'}${fkq(Math.abs(d))}`:''}`}}
+  for(let n=s.set-1;n>0;n--)if(q[n]&&q[n].t===run.t0)return{v:q[n].v,t:'come la serie '+n};
+  return kgs[s.e]!=null?{v:kgs[s.e],t:'ultimo peso salvato'}:{v:0,t:'tocca il numero e scrivi il peso'}}
+function setKg(s,v){const q=kser[s.e]=kser[s.e]||{},r=q[s.set];
+  if(r&&r.t===run.t0)r.v=v;else q[s.set]={v,t:run.t0,...(r?{p:r.v}:{})};kgs[s.e]=v;saveKg()}
+const saveKg=()=>{store.set('kg',kgs);store.set('kgser',kser)};
 const fkq=v=>v.toLocaleString('it-IT',{maximumFractionDigits:2,useGrouping:false}),kgW=s=>Math.max(1,String(s).length)+.3+'ch';
 const readKg=s=>{s=s.trim().replace(',','.');const v=/^(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN;return v<=500?Math.round(v*100)/100:null};
 const fd=t=>new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
@@ -1258,13 +1268,13 @@ let ldF=null;function loadPhotos(){return ldF||(ldF=idb.all().then(all=>{for(con
 const ab64=a=>{const u=new Uint8Array(a);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
 const b64ab=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
 async function exportBackup(){await loadPhotos();const f={};for(const k in foto)f[k]={d:foto[k].d,b64:ab64(foto[k].a)};
-  const file=new File([JSON.stringify({app:'allenamento',v:1,at:Date.now(),set:S,hist,kg:kgs,peso:pesi,umore:umori,foto:f})],`allenamento-backup-${dk(Date.now())}.json`,{type:'application/json'});
+  const file=new File([JSON.stringify({app:'allenamento',v:1,at:Date.now(),set:S,hist,kg:kgs,kgser:kser,peso:pesi,umore:umori,foto:f})],`allenamento-backup-${dk(Date.now())}.json`,{type:'application/json'});
   if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove()}
 async function importBackup(file){let d;try{d=JSON.parse(await file.text());if(d.app!=='allenamento')throw 0}catch(e){toast('Questo file non è un backup valido');return}
   if(!confirm('Sostituire tutti i dati di questo telefono con quelli del backup?'))return;
-  S=Object.assign({physio:false,rs:75,re:120},d.set||{});hist=d.hist||[];kgs=d.kg||{};pesi=d.peso||{};umori=d.umore||{};
-  store.set('set',S);store.set('hist',hist);store.set('kg',kgs);store.set('peso',pesi);store.set('umore',umori);
+  S=Object.assign({physio:false,rs:75,re:120},d.set||{});hist=d.hist||[];kgs=d.kg||{};kser=d.kgser||{};pesi=d.peso||{};umori=d.umore||{};
+  store.set('set',S);store.set('hist',hist);saveKg();store.set('peso',pesi);store.set('umore',umori);
   try{await loadPhotos();await idb.clear();for(const k in foto)URL.revokeObjectURL(foto[k].url);foto={};
     for(const k in d.foto||{}){const a=b64ab(d.foto[k].b64);await idb.put(k,{a,d:d.foto[k].d});foto[k]={a,d:d.foto[k].d,url:toUrl(a)}}
     toast('Backup ripristinato')}catch(e){toast('Dati ripristinati, ma alcune foto non sono state salvate')}
@@ -1384,7 +1394,7 @@ app.addEventListener('click',e=>{
   if(t.dataset.vw){viewTo(t);return}
   if(t.dataset.d3){S.d3=t.dataset.d3==='1';store.set('set',S);if(S.d3&&!G3){D3='wait';load3D()}draw();return}
   if(t.dataset.cfg){S[t.dataset.cfg]=+t.dataset.v;store.set('set',S);draw();return}
-  if(t.dataset.kg){const s=run.steps[run.i];kgs[s.e]=Math.min(500,Math.max(0,Math.round(((kgs[s.e]??0)+ +t.dataset.kg)*100)/100));store.set('kg',kgs);draw();return}
+  if(t.dataset.kg){const s=run.steps[run.i];setKg(s,Math.min(500,Math.max(0,Math.round((kgOf(s).v+ +t.dataset.kg)*100)/100)));draw();return}
   switch(t.id){
     case'shx':closeSheet(()=>{sheet=null});break;
     case'phx':closeSheet(()=>{photoSheet=null;confirmPh=false});break;
@@ -1401,8 +1411,8 @@ app.addEventListener('click',e=>{
     case'nuovoGo':{const k=nuovo;nuovo=null;chiudiSosp();parti(k);break}
     case'xpausa':confirmX=false;sospendi();break;
     case'phys':S.physio=!S.physio;store.set('set',S);draw();break;
-    case'del':if(confirmDel){hist=[];kgs={};store.set('hist',hist);store.set('kg',kgs);confirmDel=false}else confirmDel=true;draw();break;
-    case'ok':{run.sets++;const e=run.steps[run.i].e;run.x=run.x||{};run.x[e]=(run.x[e]||0)+1}advance(run.steps[run.i].rest);break;
+    case'del':if(confirmDel){hist=[];kgs={};kser={};store.set('hist',hist);saveKg();confirmDel=false}else confirmDel=true;draw();break;
+    case'ok':{run.sets++;const s=run.steps[run.i],e=s.e;if(EX[e].kg){const v=kgOf(s).v;if(v)setKg(s,v)}run.x=run.x||{};run.x[e]=(run.x[e]||0)+1}advance(run.steps[run.i].rest);break;
     case'skip':{const p=posS();if(rinvii(p).length||(!run.steps[p].giro&&fineB(p)-p>1)){salta=true;anim={sheet:1};draw()}else vaiA(p+1);break}
     case'kno':closeSheet(()=>{salta=false});break;
     case'k1':vaiA(posS()+1);break;
@@ -1429,12 +1439,16 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='moodNote'){clearTim
 /* peso dell'esercizio scritto a mano: si salva mentre scrivi, cosi' vale anche se premi subito "Serie fatta";
    se quello che c'e' scritto non e' un peso valido resta quello di prima */
 let kgPrima;
-app.addEventListener('input',e=>{const t=e.target,k=t.dataset.kgi;if(!k)return;t.style.width=kgW(t.value);const v=readKg(t.value)??kgPrima;if(v==null)delete kgs[k];else kgs[k]=v;store.set('kg',kgs)});
-app.addEventListener('focusin',e=>{const t=e.target;if(t.dataset.kgi){kgPrima=kgs[t.dataset.kgi];setTimeout(()=>{try{t.setSelectionRange(0,t.value.length)}catch(_){}},0)}});
+const kgS=t=>({e:t.dataset.kgi,set:+t.dataset.kgn}),kgNota=t=>{const n=t.parentElement?.querySelector('small');if(n)n.textContent=kgOf(kgS(t)).t};
+/* mentre scrivi: si riparte sempre dal peso di prima, cosi' un numero non valido non lascia tracce */
+app.addEventListener('input',e=>{const t=e.target;if(!t.dataset.kgi||!kgPrima)return;t.style.width=kgW(t.value);const s=kgS(t),v=readKg(t.value),{r,u}=kgPrima;
+  if(r)kser[s.e][s.set]={...r};else if(kser[s.e])delete kser[s.e][s.set];if(u==null)delete kgs[s.e];else kgs[s.e]=u;
+  if(v!=null)setKg(s,v);else saveKg();kgNota(t)});
+app.addEventListener('focusin',e=>{const t=e.target;if(t.dataset.kgi){const s=kgS(t),r=kser[s.e]?.[s.set];kgPrima={r:r&&{...r},u:kgs[s.e]};setTimeout(()=>{try{t.setSelectionRange(0,t.value.length)}catch(_){}},0)}});
 app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.kgi){e.preventDefault();e.target.blur()}});
 app.addEventListener('focusout',e=>{const t=e.target,k=t.dataset.kgi;if(!k||!t.isConnected)return;
   if(t.value.trim()&&readKg(t.value)==null)toast('Scrivi un peso valido, per esempio 12,5');
-  t.value=fkq(kgs[k]??0);t.style.width=kgW(t.value);scrollTo(0,0)});
+  t.value=fkq(run?kgOf(kgS(t)).v:0);if(run)kgNota(t);t.style.width=kgW(t.value);scrollTo(0,0)});
 app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='pesoF')return;
   const v=parseFloat(document.getElementById('pesoIn').value.replace(',','.'));
   if(!(v>=30&&v<=300)){toast('Scrivi un peso valido, per esempio 78,4');return}
@@ -1501,7 +1515,7 @@ function loop(now){loop3(now);if(!RM)for(const f of figs)f.s.innerHTML=scene(f.k
 /* ---------- avvio ---------- */
 function loadState(){
   S=Object.assign({physio:false,rs:75,re:120},store.get('set',{}));
-  hist=store.get('hist',[]);kgs=store.get('kg',{});pesi=store.get('peso',{});umori=store.get('umore',{});
+  hist=store.get('hist',[]);kgs=store.get('kg',{});kser=store.get('kgser',{});pesi=store.get('peso',{});umori=store.get('umore',{});
   run=store.get('run',null);sosp=store.get('sosp',null);
   if(run&&run.ph==='rest'&&run.end<Date.now())run.over=1;
   const ok=r=>r&&Array.isArray(r.steps)&&r.i<r.steps.length&&r.steps.every(s=>EX[s.e]);
