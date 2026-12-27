@@ -153,6 +153,7 @@ button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .sbar{display:block;height:4px;border-radius:2px;background:#2f331f;overflow:hidden;margin:12px 0 0}.sbar i{display:block;height:100%;background:var(--lime)}
 .swc{flex-wrap:wrap}.swc>b{flex:1;min-width:0}
 .hgo{flex:0 0 100%;min-height:44px;border-radius:99px;border:1.5px solid #3c4416;color:var(--lime);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 14px}.hgo svg{width:16px;height:16px;flex:none;fill:currentColor}.hl .hgo span{color:inherit;text-align:left}
+.ksl{display:flex;flex-direction:column;align-items:center;margin-top:8px}.ksl button{min-height:44px;font-size:14px;color:var(--mute);text-decoration:underline;padding:0 12px}
 .btns.col{flex-direction:column}.btns.col button{flex:none;width:100%}
 .kgv{flex:1;min-width:0;min-height:44px;text-align:center;cursor:text;font:800 20px var(--uni)}
 .kgv input{box-sizing:content-box;min-width:1.4ch;max-width:7ch;padding:1px 5px;margin:0;border:0;border-bottom:2px dashed #4a4f56;border-radius:0;background:none;color:inherit;font:inherit;text-align:center;outline:0;-webkit-appearance:none;appearance:none}
@@ -913,7 +914,7 @@ async function syncKV(){let changed=false;
       else if(ls!=null&&(!r||lt>r.t)){const t=lt||Date.now();try{localStorage.setItem('sp.'+k+'@t',String(t))}catch(e){}kv.put(k,{v:JSON.parse(ls),t}).catch(()=>{})}}
   }catch(e){}
   return changed}
-let playEx=null,S,hist,kgs,run,sosp=null,nuovo=null,tab='today',pick=null,wpick=null,sheet=null,emode='c',confirmX=false,confirmDel=false,anim=null,pulseSel=null;
+let playEx=null,S,hist,kgs,run,sosp=null,nuovo=null,tab='today',pick=null,wpick=null,sheet=null,emode='c',confirmX=false,salta=false,confirmDel=false,anim=null,pulseSel=null;
 let pesi,umori,foto={},wr='3M',moodDay=null,photoSheet=null,confirmPh=false,cmp={p:'fronte'},calMode='v',slDraft=null;
 const app=document.getElementById('app');
 
@@ -922,7 +923,9 @@ function build(key){const w=W[key],st=[];let b=0;
     no:i===0&&it.w?'Serie leggera di attivazione':(it.drop&&i===n-1?'Dropset: finita la serie abbassa subito il peso e continua':it.no),
     rest:w.wu?15:i<n-1?(it.rest||S.rs):S.re}));b++});
   if(w.abs)for(let g=1;g<=3;g++)ABS.forEach((a,j)=>st.push({e:a.e,b:b+j,set:g,of:3,giro:1,r:a.r,side:a.side,no:a.no,rest:j<2?10:90}));
-  if(st.length)st[st.length-1].rest=0;return st}
+  st.forEach((s,j)=>s.j=j);return riposi(st,key)}
+/* recuperi: dipendono dal posto, quindi si rifanno quando cambia l'ordine. L'ultima serie non ne ha */
+function riposi(st,k){st.forEach((s,i)=>{const n=st[i+1];if(!n)s.rest=0;else if(s.giro)s.rest=n.giro&&n.set===s.set?10:90;else if(!s.rest)s.rest=W[k]?.wu?15:S.re});return st}
 const mins=key=>{const st=build(key),w=W[key];if(w.wu)return Math.max(1,Math.round(w.it.reduce((a,it)=>a+it.s.length*((it.d||35)*(it.side?2:1)+15),0)/60/(key==='RC'?2:1)));return Math.max(1,Math.round((st.reduce((a,s)=>a+(s.e==='vacuum'?15:40)+s.rest,0)+(key==='VAC'||key==='AB'?0:420))/60))};
 const setsTxt=it=>{const s=it.s;if(it.w)return`1×${s[0]} + ${s.length-1}×${s[1]}`;if(it.u)return s.length===1?`${s[0]} ${it.us||'s'}`:`${s.length} da ${s[0]} ${it.us||'s'}`;if(s.every(x=>x===s[0]))return`${s.length}×${s[0]}`;return s.join('-')};
 const todayKey=()=>{const k=SCHED[new Date().getDay()];return k==='BU'&&!S.physio?'AB':(k||'VAC')};
@@ -1024,7 +1027,7 @@ function vPlay(){
   const rest=run.ph==='rest',s=rest?st[i+1]:st[i],x=EX[s.e];
   if(playEx!==s.e){playEx=s.e;emode='c'}
   const pe=!rest&&emode==='e'&&x.err;
-  const nb=st[st.length-1].b+1,segs=Array.from({length:nb},(_,b)=>{const tot=st.filter(z=>z.b===b).length,dn=st.filter((z,zi)=>z.b===b&&(zi<i||(zi===i&&rest))).length;return`<i><span style="width:${dn/tot*100}%"></span></i>`}).join('');
+  const nb=Math.max(...st.map(z=>z.b))+1,segs=Array.from({length:nb},(_,b)=>{const tot=st.filter(z=>z.b===b).length,dn=st.filter((z,zi)=>z.b===b&&(zi<i||(zi===i&&rest))).length;return`<i><span style="width:${dn/tot*100}%"></span></i>`}).join('');
   const setLbl=`${s.giro?'Giro':'Serie'} ${s.set} di ${s.of}${s.side?' · '+s.side:''}`;
   const num=rest?(run.over?0:Math.max(0,Math.ceil((run.end-Date.now())/1000))):s.r;
   const kg=!rest&&x.kg?`<div class="kg"><button data-kg="-2.5" aria-label="Meno peso">−</button><label class="kgv"><input id="kgIn" data-kgi="${s.e}" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="6" aria-label="Peso in kg per ${x.n}" value="${fkq(kgs[s.e]??0)}" style="width:${kgW(fkq(kgs[s.e]??0))}"> kg<small>${kgs[s.e]!=null?'salvato · tocca il numero per scriverlo':'tocca il numero e scrivi il peso'}</small></label><button data-kg="2.5" aria-label="Più peso">+</button></div>`:'';
@@ -1038,7 +1041,9 @@ function vPlay(){
   <h2>${rest?'Poi '+x.n:x.n}</h2>${rest?'':`<div class="mrow">${musHTML(x)}</div>${x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${pe?'':'on'}">✓ Corretto</button><button data-emode="e" class="${pe?'on':''}">✗ Errore comune</button></div>`:''}`}
   <p class="cue">${rest?setLbl:`<b class="lime">${setLbl}</b>${s.no?' · '+s.no:''}<br>${pe?`<span class="etxt">${x.err.txt}</span>`:x.cue}`}</p>
   ${kg}<div class="btns">${btns}</div>
-  ${!rest&&s.e!=='vacuum'?'<button class="pain" id="pain">Dolore alla spalla? Fermati e salta l\'esercizio</button>':''}</div>
+  ${!rest&&s.e!=='vacuum'?'<button class="pain" id="pain">Dolore alla spalla? Fermati e salta l\'esercizio</button>':''}
+  ${rest&&s.e!==st[i].e&&rinvii(i+1).length?'<button class="pain" id="skip">'+occ()+' Fallo dopo</button>':''}</div>
+  ${saltaHTML()}
   ${confirmX?`<div class="sheet"><div class="sb"><button class="xx" id="xno" aria-label="Continua l'allenamento">×</button><h2>Vuoi uscire?</h2><p class="mute">Puoi mettere in pausa e riprendere da qui quando vuoi, anche domani o dopo aver chiuso l'app.</p><div class="btns col"><button class="b1" id="xpausa">Esci e riprendi dopo</button><button class="b2" id="xyes">${run.sets?`Termina e salva le serie fatte (${run.sets})`:'Termina senza salvare'}</button></div></div></div>`:''}
   </div>`;
 }
@@ -1048,7 +1053,7 @@ function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button>${figHTML(sheet,{mode:e?'e':'c',ctl:1})}<h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
 
-const APP_V='22';
+const APP_V='23';
 document.documentElement.style.setProperty('--mini',`url(mini.webp?v=${APP_V})`);
 let aggiorno=false;
 async function updateApp(){
@@ -1294,12 +1299,32 @@ function beep(f=880,d=.3){try{if(!ac)return;const o=ac.createOscillator(),g=ac.c
 let wl;async function wake(){try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run&&run.ph!=='done')wake()});
 function start(key){unlock();wake();run={k:key,n:W[key].wu?'Riscaldamento '+W[key].n.toLowerCase():W[key].n,steps:build(key),i:0,ph:'work',sets:0,t0:Date.now()};save();anim={page:0};draw();toTop()}
+/* ---------- macchinario occupato: l'esercizio si sposta piu' avanti e torna da solo ---------- */
+/* fine del blocco che parte da i: le serie rimaste dello stesso esercizio, o tutto il circuito */
+const fineB=i=>{const st=run.steps,a=st[i];let j=i+1;while(j<st.length&&(a.giro?st[j].giro:!st[j].giro&&st[j].e===a.e))j++;return j};
+const nomeB=s=>s.giro?'il circuito addome':EX[s.e].n;
+/* dove si puo' spostare l'esercizio in posizione p: [{a: nuova fine del blocco, t: testo}] */
+function rinvii(p){const st=run.steps,s=st[p];if(!s)return[];
+  if(s.giro){const n=st[p+1];return n&&n.giro&&n.set===s.set?[{a:p+2,t:'Fallo dopo '+EX[n.e].n}]:[]}
+  const f=fineB(p);if(f>=st.length)return[];const g=fineB(f),o=[{a:g,t:'Fallo dopo '+nomeB(st[f])}];
+  if(g<st.length)o.push({a:st.length,t:'Fallo alla fine'});return o}
+const occ=()=>{const w=W[run.k]||{};return w.home||(w.wu&&run.k!=='RC')?'Non puoi farlo adesso?':'Macchinario occupato?'};
+const posS=()=>run.ph==='rest'?run.i+1:run.i;
+function vaiA(j){salta=false;if(j>=run.steps.length){finish();return}
+  if(run.ph==='rest')run.i=j-1;else run.i=j;save();anim={fade:1};draw()}
+function rinvia(a){const p=posS(),st=run.steps,s=st[p],f=s.giro?p+1:fineB(p);
+  run.steps=riposi([...st.slice(0,p),...st.slice(f,a),...st.slice(p,f),...st.slice(a)],run.k);
+  salta=false;save();anim={fade:1};draw();toTop();toast(EX[s.e].n+(a<st.length||s.giro?' torna più avanti':' torna alla fine'))}
+function saltaHTML(){if(!salta||!run)return'';const p=posS(),s=run.steps[p],r=rinvii(p),n=s.giro?1:fineB(p)-p,un=s.giro?'questo giro':'questa serie';
+  return`<div class="sheet" id="ksh"><div class="sb"><button class="xx" id="kno" aria-label="Chiudi">×</button><h2>${EX[s.e].n}</h2><p class="mute">${r.length?(s.giro?'Puoi scambiarlo con il prossimo esercizio del giro.':`${occ()} Passa al prossimo: ${n===1?'la serie che manca torna':`le ${n} serie che mancano tornano`} più avanti.`):'Non ci sono altri esercizi da fare prima.'}</p>
+  <div class="btns col">${r.map((o,i)=>`<button class="${i?'b2':'b1'}" data-rinv="${o.a}">${o.t}</button>`).join('')}</div>
+  <div class="ksl"><button id="k1">Salta solo ${un}</button>${n>1?'<button id="kall">Salta l\'esercizio per oggi</button>':''}</div></div></div>`}
 function advance(rest){if(run.i>=run.steps.length-1){finish();return}
   if(rest>0){run.ph='rest';run.end=Date.now()+rest*1000;run.dur=rest*1000;run.over=0}else{run.i++;run.ph='work'}save();anim={fade:1};draw()}
 const durM=r=>Math.max(1,Math.round((r.t1-r.t0-(r.off||0))/60000));
 /* q: serie previste, p: da quale riprendere se non e' finito. Se era ripreso dallo storico aggiorna quella riga (stessa data) */
 function archivia(r,p){if(!(r.sets>0))return;const q=r.steps.length;hist=hist.filter(h=>h.d!==r.t0);
-  hist.push({d:r.t0,k:r.k,n:r.n,m:durM(r),s:r.sets,...(r.x?{x:r.x}:{}),q,...(p<q?{p}:{})});hist.sort((a,b)=>a.d-b.d);store.set('hist',hist)}
+  hist.push({d:r.t0,k:r.k,n:r.n,m:durM(r),s:r.sets,...(r.x?{x:r.x}:{}),q,...(p<q?{p,...(r.steps.some((s,j)=>s.j!==j)?{o:r.steps.map(s=>s.j)}:{})}:{})});hist.sort((a,b)=>a.d-b.d);store.set('hist',hist)}
 const posR=r=>r.ph==='rest'?r.i+1:r.i;
 function finish(p){run.t1=Date.now();run.ph='done';anim={page:0};archivia(run,p);save();draw();try{wl?.release()}catch(e){}}
 /* uscita con ripresa: l'allenamento resta da parte (sosp) finche' non lo riprendi o lo chiudi; il tempo di pausa non conta */
@@ -1308,8 +1333,8 @@ function riprendi(){if(!sosp)return;unlock();wake();run=sosp;sosp=null;run.off=(
   if(run.ph==='rest'&&run.end<Date.now())run.over=1;lastS=-1;save();saveS();nuovo=null;anim={page:0};draw();toTop()}
 /* da dove riprendere un allenamento dello storico: {st,i} oppure null se era finito.
    Le righe salvate dalle versioni vecchie non hanno il punto: si riparte dopo l'ultima serie fatta */
-function puntoH(h){const w=W[h.k];if(!w||(w.ph&&!S.physio))return null;const st=build(h.k);let i=0;
-  if(h.q===st.length){if(h.p==null)return null;i=h.p}
+function puntoH(h){const w=W[h.k];if(!w||(w.ph&&!S.physio))return null;let st=build(h.k);let i=0;
+  if(h.q===st.length){if(h.p==null)return null;i=h.p;if(h.o?.length===st.length&&h.o.every(j=>st[j]))st=riposi(h.o.map(j=>st[j]),h.k)}
   else if(h.x){const x={...h.x};st.forEach((s,j)=>{if(x[s.e]>0){x[s.e]--;i=j+1}})}
   else i=h.s;
   return i<st.length?{st,i}:null}
@@ -1346,6 +1371,7 @@ app.addEventListener('click',e=>{
   if(t.dataset.day){moodDay=t.dataset.day===dk(Date.now())?null:t.dataset.day;slDraft=null;draw();return}
   if(t.dataset.range){wr=t.dataset.range;draw();return}
   if(t.dataset.delw){const k=t.dataset.delw;if(confirm(`Eliminare la pesata del ${fd(kt(k))}?`)){delete pesi[k];store.set('peso',pesi);draw()}return}
+  if(t.dataset.rinv){rinvia(+t.dataset.rinv);return}
   if(t.dataset.hgo){avvia(+t.dataset.hgo);return}
   if(t.dataset.hdel){delHist(+t.dataset.hdel);return}
   if(t.dataset.pv){photoSheet=t.dataset.pv;confirmPh=false;anim={sheet:1};draw();return}
@@ -1377,7 +1403,10 @@ app.addEventListener('click',e=>{
     case'phys':S.physio=!S.physio;store.set('set',S);draw();break;
     case'del':if(confirmDel){hist=[];kgs={};store.set('hist',hist);store.set('kg',kgs);confirmDel=false}else confirmDel=true;draw();break;
     case'ok':{run.sets++;const e=run.steps[run.i].e;run.x=run.x||{};run.x[e]=(run.x[e]||0)+1}advance(run.steps[run.i].rest);break;
-    case'skip':advance(0);break;
+    case'skip':{const p=posS();if(rinvii(p).length||(!run.steps[p].giro&&fineB(p)-p>1)){salta=true;anim={sheet:1};draw()}else vaiA(p+1);break}
+    case'kno':closeSheet(()=>{salta=false});break;
+    case'k1':vaiA(posS()+1);break;
+    case'kall':vaiA(fineB(posS()));break;
     case'pain':{const e0=run.steps[run.i].e;let j=run.i+1;while(j<run.steps.length&&run.steps[j].e===e0)j++;
       if(j>=run.steps.length)finish();else{run.i=j;run.ph='work';save();draw()}break}
     case'plus':if(run.over||run.end<Date.now()){run.end=Date.now()+15000;run.dur=15000;run.over=0}else{run.end+=15000;run.dur=(run.dur||S.rs*1000)+15000}lastS=-1;save();draw();break;
@@ -1388,7 +1417,7 @@ app.addEventListener('click',e=>{
     case'home':run=null;store.set('run',null);tab='today';pick=null;anim={page:0};draw();toTop();break;
   }
 });
-app.addEventListener('click',e=>{if(e.target.id==='sh')closeSheet(()=>{sheet=null});if(e.target.id==='nsh')closeSheet(()=>{nuovo=null});if(e.target.id==='psh')closeSheet(()=>{photoSheet=null;confirmPh=false})});
+app.addEventListener('click',e=>{if(e.target.id==='sh')closeSheet(()=>{sheet=null});if(e.target.id==='ksh')closeSheet(()=>{salta=false});if(e.target.id==='nsh')closeSheet(()=>{nuovo=null});if(e.target.id==='psh')closeSheet(()=>{photoSheet=null;confirmPh=false})});
 app.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.photo&&t.files&&t.files[0]){savePhoto(t.dataset.photo,t.files[0]);return}
   if(t.id==='imp'&&t.files&&t.files[0]){importBackup(t.files[0]);t.value='';return}
@@ -1476,7 +1505,9 @@ function loadState(){
   run=store.get('run',null);sosp=store.get('sosp',null);
   if(run&&run.ph==='rest'&&run.end<Date.now())run.over=1;
   const ok=r=>r&&Array.isArray(r.steps)&&r.i<r.steps.length&&r.steps.every(s=>EX[s.e]);
-  if(!ok(run))run=null;if(!ok(sosp))sosp=null}
+  if(!ok(run))run=null;if(!ok(sosp))sosp=null;
+  /* allenamenti iniziati con una versione vecchia: l'ordine era quello della scheda */
+  for(const r of[run,sosp])if(r)r.steps.forEach((s,j)=>{if(s.j==null)s.j=j})}
 loadState();
 const vaiUrl=new URLSearchParams(location.search).has('vai');
 if(vaiUrl)history.replaceState(null,'',location.pathname);
