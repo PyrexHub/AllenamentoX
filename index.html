@@ -588,6 +588,10 @@ function pullap(k,t,E,g){const h=80*k*D,lift=E?7*k:0,sh=[add(BV.sl,[0,-lift]),ad
   const wr=sh.map((s,i)=>add(s,[(i?1:-1)*74*Math.sin(h),12-(E?14*k:0)])),el=sh.map((s,i)=>add(mid(s,wr[i]),[0,3]));
   if(g){const c=E?C.bad:C.ok;return glow([sh[0],el[0],wr[0]],c)+glow([sh[1],el[1],wr[1]],c)+(E?stressM(mid([150,90],sh[1]),t):'')}
   CUR.k=k;return backStand([[sh[0],el[0],UA],[el[0],wr[0],FA],[sh[1],el[1],UA],[el[1],wr[1],FA],{c:wr[0],r:5.5},{c:wr[1],r:5.5}],[],band(wr[0],wr[1]))}
+function cablefly(k,t,E,g){const h=((E?98:60)*(1-k)-11*k)*D,sh=[BV.sl,BV.sr],wr=sh.map((s,i)=>add(s,[(i?1:-1)*74*Math.sin(h),16])),el=sh.map((s,i)=>add(mid(s,wr[i]),[(i?1:-1)*4*k,5]));
+  if(g){const c=E?C.bad:C.ok;return glow([sh[0],el[0],wr[0]],c)+glow([sh[1],el[1],wr[1]],c)+(E?stressM(sh[1],t):'')}
+  const cavi=R(12,40,10,224,C.mach,3)+R(278,40,10,224,C.mach,3)+Ci([24,100],5)+Ci([276,100],5)+ln([24,100],wr[0],1.6,C.cab)+ln([276,100],wr[1],1.6,C.cab);
+  CUR.k=k;return backStand([[sh[0],el[0],UA],[el[0],wr[0],FA],[sh[1],el[1],UA],[el[1],wr[1],FA],{c:wr[0],r:5.5},{c:wr[1],r:5.5}],[],cavi)}
 function armcirc(k,t,E,g){const a=t*2*Math.PI/1.6,rc=E?20:7,ab=E?100:38,sh=[BV.sl,BV.sr];
   const ctr=[add(sh[0],dir(90+ab,70)),add(sh[1],dir(90-ab,70))],wr=ctr.map((c,i)=>add(c,[(i?-1:1)*Math.cos(a)*rc,Math.sin(a)*rc])),el=sh.map((s,i)=>mid(s,wr[i]));
   if(g){const c=E?C.bad:C.ok;return ctr.map(q=>`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="${rc}" fill="none" stroke="${c}" stroke-width="1.4" stroke-dasharray="2 4" opacity=".6"/>`).join('')+glow([sh[0],el[0],wr[0]],c)+glow([sh[1],el[1],wr[1]],c)+(E?stressM(sh[0],t):'')}
@@ -685,7 +689,7 @@ const dbl=(c,ax)=>{if(ax==null)return`<circle cx="${f1(c[0])}" cy="${f1(c[1])}" 
   const p=s=>add(c,dir(ax,s));return ln(p(-12),p(12),3,'#7d8792')+ln(p(7),p(13),12,'#7d8792')+ln(p(7.8),p(12.2),10,'#262a30')+ln(p(-13),p(-7),12,'#7d8792')+ln(p(-12.2),p(-7.8),10,'#262a30')};
 const sofa=()=>R(20,196,100,24,'#20242a',8)+R(24,186,92,14,C.pad,6)+ln([30,220],[30,264],7,C.mach)+ln([110,220],[110,264],7,C.mach);
 const chair=()=>R(92,188,74,10,C.pad,4)+ln([100,198],[100,264],6,C.mach)+ln([158,198],[158,264],6,C.mach)+ln([96,188],[90,120],7,C.mach);
-const BAR=[206,167];
+const BAR=[206,167],RIALZO=[204,204];
 function sidelegs(k,t,E,g){const a=(E?62:36)*k,hr=BV.hr,kr=add(hr,dir(90-a,48)),ar=add(kr,dir(90-a,46));
   const tf=`translate(0 62) rotate(-90 150 170)`;
   if(g){const c=E?C.bad:C.ok;return`<g transform="${tf}">${glow([hr,kr,ar],c)}${E?stressM(hr,t):''}</g>`}
@@ -696,7 +700,24 @@ function sidelegs(k,t,E,g){const a=(E?62:36)*k,hr=BV.hr,kr=add(hr,dir(90-a,48)),
 /* piegamenti inclinati: piedi fermi, corpo dritto, mani sulle parallele */
 const pbFix=p=>{const fa=p.tor+100,an=add([100,264],dir(fa,-LG.ft));return{...p,hip:add(an,dir(p.tor,106)),ank:an,ft:fa,wt:BAR}};
 
+const piFix=p=>{const fa=p.tor+100,an=add([54,264],dir(fa,-LG.ft));return{...p,hip:add(an,dir(p.tor,106)),ank:an,ft:fa,wt:RIALZO}};
+
 const HX={
+ cablefly:{n:'Croci ai cavi',cue:'Cavi all\'altezza delle spalle, gomiti appena piegati. Chiudi le braccia davanti al petto e torna finché le mani sono ancora davanti a te, mai dietro.',kg:1,
+   m:['pec'],m2:['delt'],T:[1.4,.6,2,.3],draw:cablefly,
+   fx:['Apertura ridotta: fermati prima che le mani arrivino in linea con il petto','Immagina di abbracciare un albero: il gomito resta sempre piegato uguale','Spalle basse e carico leggero, senza slancio'],
+   err:{st:'sh',txt:'Braccia che si aprono fin dietro il petto: la parte anteriore della spalla va in tensione. Fermati prima.'}},
+ pushinc:{n:'Piegamenti con mani rialzate',cue:'Mani su una panca o su un appoggio stabile, poco più larghe delle spalle, corpo dritto. Scendi con il petto verso il bordo tenendo i gomiti a circa 45° e spingi.',
+   m:['pec','tri'],m2:['delt','serr'],gd:[['sh','e1','w1']],T:[1.8,.3,1.2,.5],
+   fx:['Più l\'appoggio è alto, più è facile: se serve parti da un tavolo o dal muro','Gomiti a circa 45° dal corpo, mai larghi','Scendi solo finché la spalla resta comoda'],
+   P:mkP({tor:-42,cv:0},{tor:-27.5},piFix),
+   bk:()=>R(196,207,42,9,C.pad,3)+ln([205,216],[205,266],5,C.mach)+ln([229,216],[229,266],5,C.mach),
+   err:{A:{cv:8},B:{cv:8},st:'low',txt:'Bacino che cede verso il basso: la schiena si inarca. Addome e glutei contratti, corpo dritto come una tavola.'}},
+ floorpress:{n:'Spinte da terra con manubri',cue:'Sdraiato, ginocchia piegate, un manubrio per mano. Scendi in 3 s finché i gomiti toccano terra, a circa 45° dal busto, poi spingi in alto.',
+   m:['pec'],m2:['tri','delt'],gd:[['sh','e1','w1']],T:[1.2,.6,3,.5],
+   fx:['Il pavimento ferma i gomiti al punto giusto: la spalla non va mai troppo indietro','Appoggia i gomiti piano, senza farli rimbalzare','In alto stringi il petto per 1 s'],
+   A:{hip:[165,256],tor:180,ank:[214,262],ft:0,ua:-8,fa:-90,fl:0},B:{ua:-90,fa:-90},bk:mat,fr:j=>dbl(j.A1.wr),
+   err:{A:{fl:1},B:{fl:1},st:'sh',txt:'Gomiti larghi in linea con le spalle: la spalla si carica. Tienili a circa 45° dal busto.'}},
  gsquat:{n:'Goblet squat',cue:'Manubrio tenuto in verticale contro il petto. Scendi in 3 s spingendo il bacino indietro e risali spingendo coi talloni.',
    m:['quad','glute'],m2:['ham'],gd:[['hip','k1','a1']],T:[3,.3,1.2,.5],
    fx:['3 s in discesa: con 5 kg è il tempo che rende l\'esercizio pesante','Gomiti dentro le ginocchia, petto alto','Talloni a terra e ginocchia nella direzione delle punte'],
@@ -823,6 +844,7 @@ const W={
   {e:'abd',s:['15','15','15'],no:'1–2 s di pausa'},
   {e:'calfpress',s:['15–20','15','15','15'],w:1,drop:1,no:'Dropset sull\'ultima serie'}]},
  BR:{n:'Braccia e addome',sub:'Gomiti incollati ai fianchi e carichi moderati. Se la spalla si muove, il peso è troppo.',abs:1,it:[
+  {e:'pushinc',f:1,s:['10–12','10–12','10–12'],no:'Per il petto: si fa per primo, da riposato'},
   {e:'curlez',s:['12','10','8','8'],no:'Aumenta il peso a ogni serie'},
   {e:'hammer',s:['10–12','10–12','10–12'],no:'1 s di pausa'},
   {e:'conc',s:['8–10','8–10','8–10'],side:'per braccio',no:'Da seduto, gomito appoggiato alla coscia'},
@@ -836,7 +858,8 @@ const W={
   {e:'add',s:['15','15','15']},
   {e:'calfsit',s:['15','15','15','15']}]},
  BU:{n:'Busto leggero',sub:'Solo con l\'ok del fisioterapista e senza nessun dolore. Carichi leggeri, presa neutra.',ph:1,abs:1,it:[
-  {e:'chest',s:['10–12','10–12','10–12'],no:'Gomiti mai dietro la linea del petto'},
+  {e:'chest',s:['10–12','10–12','10–12'],s3:Array(4).fill('10–12'),no:'Gomiti mai dietro la linea del petto'},
+  {e:'cablefly',f:2,s:['12–15','12–15'],s3:Array(3).fill('12–15'),no:'Apertura ridotta: mani sempre davanti al petto'},
   {e:'row',s:['10–12','10–12','10–12'],no:'Petto appoggiato, spalle basse'},
   {e:'lat',s:['10–12','10–12','10–12'],no:'Solo se il fisio approva i movimenti sopra la testa'}]},
  RC:{n:'Cardio leggero',wu:1,sub:'5–8 minuti per scaldare il corpo e alzare un po\' il battito. Scegli la cyclette o il tapis roulant e salta l\'altro.',it:[
@@ -866,6 +889,7 @@ const W={
   {e:'sidelegs',s:['15','15','15'],side:'per lato'},
   {e:'calf1',s:['15','15','15','15'],side:'per gamba',no:'1 s di pausa in basso'}]},
  HBR:{n:'Braccia e addome · casa',home:1,abs:1,sub:'Manubri da 5 kg: discese in 3 s e gomiti incollati ai fianchi. Se la spalla si muove, rallenta.',it:[
+  {e:'pushinc',f:1,s:['10–12','10–12','10–12'],no:'Per il petto: bordo del divano o appoggio che non scivola'},
   {e:'curl5',s:['12–15','12–15','12–15'],no:'3 s in discesa'},
   {e:'hammer5',s:['12–15','12–15','12–15']},
   {e:'conc',s:['12–15','12–15','12–15'],side:'per braccio',no:'Seduto su una sedia, gomito sulla coscia'},
@@ -878,7 +902,8 @@ const W={
   {e:'squeezebr',s:['12','12','12'],no:'3 s stringendo'},
   {e:'calfsit5',s:['20','20','20','20']}]},
  HBU:{n:'Busto leggero · casa',home:1,sub:'Solo con l\'ok del fisioterapista e senza nessun dolore. Niente dip alle parallele: portano i gomiti dietro la linea del petto.',ph:1,abs:1,it:[
-  {e:'pushbar',s:['10–12','10–12','10–12'],no:'Gomiti mai dietro la linea del busto'},
+  {e:'pushbar',s:['10–12','10–12','10–12'],s3:Array(4).fill('10–12'),no:'Gomiti mai dietro la linea del busto'},
+  {e:'floorpress',f:2,s:['15','15'],s3:Array(3).fill('15'),no:'3 s in discesa'},
   {e:'row1',s:['12–15','12–15','12–15'],side:'per braccio'},
   {e:'pullup',s:['3–5','3–5','3–5'],no:'Solo se il fisio approva i movimenti sopra la testa, altrimenti saltale'}]},
  AB:{n:'Addome',sub:'Tre esercizi di fila, 90 s di recupero, tre giri.',abs:1,it:[]},
@@ -918,8 +943,11 @@ let playEx=null,S,hist,kgs,kser={},run,sosp=null,nuovo=null,tab='today',pick=nul
 let pesi,umori,foto={},wr='3M',moodDay=null,photoSheet=null,confirmPh=false,cmp={p:'fronte'},calMode='v',slDraft=null;
 const app=document.getElementById('app');
 
+/* petto in tre fasi: f = fase da cui compare l'esercizio, s3 = serie della fase 3. Senza l'ok del fisioterapista non compare */
+const FASI=['6 serie a settimana. Restaci almeno due settimane.','8 serie a settimana: si aggiungono le croci ai cavi (a casa le spinte da terra).','10 serie a settimana. Qui, se tutto va bene, aumenti poco alla volta il peso.'];
+const fase=()=>S.fase||1,itOf=w=>w.it.filter(it=>!it.f||(S.physio&&fase()>=it.f)).map(it=>it.s3&&fase()>=3?{...it,s:it.s3}:it);
 function build(key){const w=W[key],st=[];let b=0;
-  w.it.forEach(it=>{const n=it.s.length;it.s.forEach((r,i)=>st.push({e:it.e,b,set:i+1,of:n,r,side:it.side,u:it.u,
+  itOf(w).forEach(it=>{const n=it.s.length;it.s.forEach((r,i)=>st.push({e:it.e,b,set:i+1,of:n,r,side:it.side,u:it.u,
     no:i===0&&it.w?'Serie leggera di attivazione':(it.drop&&i===n-1?'Dropset: finita la serie abbassa subito il peso e continua':it.no),
     rest:w.wu?15:i<n-1?(it.rest||S.rs):S.re}));b++});
   if(w.abs)for(let g=1;g<=3;g++)ABS.forEach((a,j)=>st.push({e:a.e,b:b+j,set:g,of:3,giro:1,r:a.r,side:a.side,no:a.no,rest:j<2?10:90}));
@@ -958,15 +986,15 @@ const ICO={
  set:'<path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/>'};
 const tabsHTML=()=>`<nav class="tabs">${[['today','Oggi'],['prog','Progressi'],['prod','Produttività'],['hist','Storico'],['set','Impostazioni']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" aria-current="${tab===k?'page':'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${l}</button>`).join('')}</nav>`;
 /* miniature 3D gia' pronte in un'unica immagine: la lista si vede subito (si rifa' con tools/mini.js) */
-const MINI='legext legext1 legpress legpress2 calfpress legcurl legcurlsit hyper abd add calfsit hipthrust curlez hammer conc push revpush chest row lat leglift crunch twist vacuum bike walk pend scapret extrot pullap wallpush armcirc legswing kneehug squat bridge calfst catcow deadbug birddog gsquat bulg wallsit calf1 sidelegs rdl hipthr1 slcurl squeezebr calfsit5 curl5 hammer5 kick skull pushbar row1 pullup'.split(' ');
+const MINI='legext legext1 legpress legpress2 calfpress legcurl legcurlsit hyper abd add calfsit hipthrust curlez hammer conc push revpush chest row lat leglift crunch twist vacuum bike walk pend scapret extrot pullap wallpush armcirc legswing kneehug squat bridge calfst catcow deadbug birddog cablefly pushinc floorpress gsquat bulg wallsit calf1 sidelegs rdl hipthr1 slcurl squeezebr calfsit5 curl5 hammer5 kick skull pushbar row1 pullup'.split(' ');
 const miniPos=e=>{const i=MINI.indexOf(e);return i<0?'background-image:none':`background-position:${-(i%8)*46}px ${-(i>>3)*46}px`};
 function rowHTML(e,right,sm){return`<li><button class="row" data-ex="${e}">${on3()?`<span class="th mini" style="${miniPos(e)}"></span>`:`<svg class="th" viewBox="30 40 250 250" data-fit="1" data-still="${e}"></svg>`}<span class="nm">${EX[e].n}${sm?`<small>${sm}</small>`:''}</span><b>${right}</b></button></li>`}
 function vToday(){
   if(pick==='R')return vWarm();
   const dk=SCHED[new Date().getDay()],base=pick||todayKey(),key=LOC(base),w=W[key];
-  const locked=w.ph&&!S.physio,first=w.it[0]?.e||'leglift';
+  const locked=w.ph&&!S.physio,its=itOf(w),first=its[0]?.e||'leglift';
   const week=hist.filter(h=>h.d>=weekStart()&&h.k!=='VAC'&&h.k!=='AB'&&!W[h.k]?.wu).length;
-  let list=w.it.map(it=>rowHTML(it.e,setsTxt(it)+(it.side?`<br><small class="mute">${it.side}</small>`:''),it.no)).join('');
+  let list=its.map(it=>rowHTML(it.e,setsTxt(it)+(it.side?`<br><small class="mute">${it.side}</small>`:''),it.no)).join('');
   if(w.abs)list+=`<li><h3>Circuito addome · 3 giri, 90 s tra un giro e l'altro</h3></li>`+ABS.map(a=>rowHTML(a.e,a.r+(a.side?`<br><small class="mute">${a.side}</small>`:''),a.no)).join('');
   const eye=pick&&pick!==todayKey()?`${DAYS[new Date().getDay()]} · seduta scelta da te`:`${DAYS[new Date().getDay()]} · ${dk?'seduta di oggi':'giorno di riposo'}`;
   const locSeg=`<div class="wseg loc" role="group" aria-label="Dove ti alleni"><button data-loc="gym" class="${S.loc!=='home'?'on':''}">Palestra</button><button data-loc="home" class="${S.loc==='home'?'on':''}">Casa</button></div>`;
@@ -976,6 +1004,7 @@ function vToday(){
   ${dk==='BU'&&!S.physio&&!pick?`<p class="warn">Il busto leggero resta bloccato finché il fisioterapista non ti dà l'ok. Oggi fai solo il circuito addome. Quando hai il via libera attivalo in Impostazioni.</p>`:''}
   ${locked?`<p class="warn">Serve l'ok del fisioterapista. Se lo hai già, attivalo in Impostazioni. Altrimenti sostituisci questa seduta con gli esercizi di terapia o saltala.</p>`:''}
   <div class="chips">${chipsHTML(base)}</div>
+  ${S.physio&&w.it.some(it=>it.f)?`<p class="note" style="margin-bottom:0">Petto · fase ${fase()} di 3: ${FASI[fase()-1].split('.')[0].split(':')[0]} tra Braccia e Busto. La cambi in Impostazioni.</p>`:''}
   <ul class="list">${list}</ul>
   <p class="note">${key==='VAC'||key==='AB'?'Tocca un esercizio per vedere l\'animazione.':'Prima il riscaldamento (lo trovi nel primo riquadro qui sopra) e gli esercizi per le spalle del fisioterapista. Stretching a fine allenamento. Tocca un esercizio per vedere l\'animazione.'}</p>
   <button class="cta" id="go" ${locked?'disabled':''}>${locked?'Serve l\'ok del fisioterapista':'Inizia'}</button>
@@ -1005,7 +1034,8 @@ function vHist(){
 function vSet(){
   const seg=(k,vals)=>`<div class="segc">${vals.map(v=>`<button data-cfg="${k}" data-v="${v}" class="${S[k]===v?'on':''}">${v} s</button>`).join('')}</div>`;
   return`<div class="w"><p class="eye">Impostazioni</p><h1 class="t1">La tua scheda</h1>
-  <div class="set"><button class="sw ${S.physio?'on':''}" id="phys"><span><h3>Ok del fisioterapista</h3><p>Sblocca il busto leggero del venerdì (chest press, row, lat machine)</p></span><i></i></button></div>
+  <div class="set"><button class="sw ${S.physio?'on':''}" id="phys"><span><h3>Ok del fisioterapista</h3><p>Sblocca il busto leggero del venerdì (chest press, row, lat machine) e i piegamenti per il petto del martedì</p></span><i></i></button></div>
+  ${S.physio?`<div class="set"><h3>Petto: a che fase sei?</h3><p>Fase ${fase()}: ${FASI[fase()-1]} Passa alla successiva solo se la spalla non fa male, né mentre ti alleni né il giorno dopo. Se fa male, torna indietro.</p><div class="segc">${[1,2,3].map(v=>`<button data-cfg="fase" data-v="${v}" class="${fase()===v?'on':''}">Fase ${v}</button>`).join('')}</div></div>`:''}
   <div class="set"><h3>Recupero tra le serie</h3><p>Da scheda 60–90 s</p>${seg('rs',[60,75,90])}</div>
   <div class="set"><h3>Recupero tra gli esercizi</h3><p>Da scheda 120–150 s</p>${seg('re',[120,135,150])}</div>
   <div class="set"><h3>Aggiorna l'app</h3><p>Scarica l'ultima versione e riapre l'app. Versione installata: ${APP_V}.</p><button class="b1" style="width:100%;height:52px;border-radius:99px;font-weight:600" id="upd">Aggiorna adesso</button></div>
@@ -1054,7 +1084,7 @@ function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button>${figHTML(sheet,{mode:e?'e':'c',ctl:1})}<h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
 
-const APP_V='24';
+const APP_V='25';
 document.documentElement.style.setProperty('--mini',`url(mini.webp?v=${APP_V})`);
 let aggiorno=false;
 async function updateApp(){

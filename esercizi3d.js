@@ -78,6 +78,8 @@ const X={
  extrot:{cam:[62,14],pose:(k,t,E)=>{const e=E?k:0,a=(-18+72*k)*D;return stand(i=>{const z=i?-1:1;const el=[2,143+9*e,z*(29+15*e)];return arm(el,add(el,[38*Math.cos(a),2,z*38*Math.sin(a)]),{fk:1,curl:1,r:1.1,tw:78,h:[-z*Math.sin(a),0,Math.cos(a)]})},E?[0,4*k]:null)},gd:[['S0','E0','W0'],['S1','E1','W1']],eq:(K,s)=>band(K,s)},
  pullap:{cam:[-142,12],pose:(k,t,E)=>{const a=(4+66*k)*D,y=E?20*k:0;return stand(i=>{const z=i?-1:1,d=norm([Math.cos(a),-.09+y/70,z*Math.sin(a)]);const S=[-1,179,z*(22+3*k)];return arm(add(S,mul(d,40)),add(S,mul(d,79)),{fk:1,du:d,df:d,curl:1,r:1.1,tw:-86,h:[-Math.sin(a)*z,0,Math.cos(a)]})},E?[0,7*k]:[-3*k,0])},gd:[['S0','E0','W0'],['S1','E1','W1']],eq:(K,s)=>band(K,s)},
  wallpush:{cam:[-34,8],az:[33,23],lz:[12,12],flat:0,wallH:1,eq:K=>wall(K,247.5,256)},
+ cablefly:{cam:[56,12],pose:(k,t,E)=>{const a=((E?98:60)*(1-k)-11*k)*D;return stand(i=>{const z=i?-1:1,p=add([-3,179,z*22],mul(norm([Math.cos(a),-.16,z*Math.sin(a)]),84));return arm(mix([-3,179,z*22],p,.5),p,{gr:{p,ax:[0,1,0]},el:[10-30*(E?1-k:0),160,z*(66-10*k)]})},[4*k,0])},gd:[['S0','E0','W0'],['S1','E1','W1']],
+  eq:(K,s)=>{hnd(K,s,[0,1],6);for(const i of[0,1]){const z=i?-1:1,g=s.G[i],u=s.GX[i],c=[-40,176,z*84],d=norm(sub(c,g)),j=mad(g,d,10);tower(K,102,z*96);K.cyl([c[0]-1.6,c[1],c[2]],[c[0]+1.6,c[1],c[2]],5.5,'edge',.5,20);tb(K,[106,92,z*84],[104,92,z*96],2);for(const e of[-6,6])K.cap(mad(g,u,e),j,.8,'steel');wire(K,j,c)}}},
  armcirc:{cam:[-150,10],pose:(k,t,E)=>{const a=t*2*Math.PI/1.6,rc=E?20:8,dn=E?.18:-.30;return stand(i=>{const z=i?-1:1,S=[-1,179,z*22],c=norm([.12,dn,z]),p=add(S,add(mul(c,78),[Math.cos(a)*rc,Math.sin(a)*rc,0]));const u=norm(sub(p,S));return arm(mix(S,p,.5),p,{fk:1,du:u,df:u,curl:.05,tw:-80,h:[-z,0,.15]})})},gd:[['S0','E0','W0'],['S1','E1','W1']]},
  legswing:{cam:[30,7],az:[29,30],az2:[27,25],lz:[13,13],eq:K=>{tb(K,[217,60,-25],[217,264,-25],2.8,'edge');K.cyl(v(217,264,-25),v(217,268,-25),13,'mach',1,24)}},
  kneehug:{cam:[36,7],az:[30,21],az2:[24,-4],lz:[13,13],curl:.75},
@@ -102,6 +104,8 @@ const X={
  kick:{cam:[36,8],az:[29,31],az2:[25,18],lz:[13,13],curl:1,flatH:[1],eq:(K,s)=>{bench(K,172,246,207,15);dbs(K,s,[0])}},
  skull:{cam:[32,12],az:[20,5],lz:[13,13],curl:.45,eq:(K,s,j)=>{matt(K);db(K,...frp(j))}},
  pushbar:{cam:[34,9],az:[31,27],lz:[8,8],flat:0,curl:1,grip:1,eq:(K,s)=>{for(const z of[1,-1]){const g=s.G[z>0?0:1][2];K.cap(v(178,167,g),v(246,167,g),2.1,'edge');K.cap(v(188,167,g),v(230,167,g),2.2,'pad');for(const x of[184,240])tb(K,[x,167,g],[x,265,g],2.3);tb(K,[176,266,g],[248,266,g],2.6)}tb(K,[240,232,-24],[240,232,24],2)}},
+ pushinc:{cam:[34,11],az:[31,27],lz:[8,8],flat:0,eq:(K,s)=>{bx(K,196,207,238,216,-46,46,'pad',3);bx(K,200,216,234,222,-42,42,'edge');for(const x of[205,229])for(const z of[-36,36])tb(K,[x,220,z],[x,266,z],2.4)}},
+ floorpress:{cam:[34,16],az:[40,40],lz:[13,13],curl:1,eq:(K,s)=>{matt(K);dbs(K,s)}},
  row1:{cam:[-30,10],az:[k=>26+7*k,k=>26+9*k],az2:[24,20],lz:[17,19],lz2:[10,10],curl:1,flatH:[1],eq:(K,s)=>{bx(K,96,216,240,224,-28,3,'pad',3);bx(K,104,224,232,227,-20,-5,'edge');for(const x of[112,224]){tb(K,[x,226,-12.5],[x,263,-12.5],2.8);tb(K,[x,265,-28],[x,265,3],2.5)}dbs(K,s,[0])}},
  pullup:{cam:[-38,3],up:k=>9*k-1,bar:8,az:[22,16],lz:[8,7],curl:1,grip:1,eq:(K,s)=>{for(const i of[0,1]){const g=s.G[i];K.cap([-9,264,g[2]],[34,264,g[2]],1.7,'edge')}tb(K,[184,4,-38],[184,4,38],2.2,'edge');for(const z of[-34,34])tb(K,[184,4,z],[192,-12,z],2.2)}}
 };
@@ -126,6 +130,8 @@ const M={
  lat:(z,c)=>({gr:{p:[c.A.wr[0]-150+4,268-c.A.wr[1]+6,z*6.5],ax:[-1,0,0]},el:w2(c.A.el,z*38)}),
  pullup:(z,c)=>({gr:{p:[6,264,z*17],ax:[-1,0,0],r:1.7},el:add(c.q.sh,[16+6*c.k,-10,z*(34+8*c.k)])}),
  pushbar:(z,c)=>({gr:{p:[56,101,z*29],ax:[1,0,0],r:2.2,we:36,st:36},el:c.L(-22,34,z*42)}),
+ pushinc:(z)=>({pl:{p:[56,61,z*30],d:[1,0,z*.1],n:[0,-1,0]},el:[24,84,z*52],curl:.05}),
+ floorpress:(z,c)=>{const S=c.q.sh,k=sm(c.k),f=c.P.fl||0,x=S[0]+(1-k)*(27-25*f)+3*k;return{gr:{p:[x,54+46*k,z*((48+13*f)*(1-k)+(20+4*f)*k)],ax:[-1,0,-z*.35*(1-f*.6)]},el:[S[0]+27-25*f,4+30*k,z*(52+10*f)]}},
  bike:(z)=>({gr:{p:v(224,122,z*20),ax:[0,0,-z],r:1.7},el:v(176,150,z*40)}),
  hipthrust:(z,c)=>{const p=mad(w2(c.j.hip),d3(c.j.tor+90),19.5);return{gr:{p:[p[0],p[1],z*25],ax:[0,0,-z]},el:c.L(-6,34,z*50)}},
  hipthr1:(z,c)=>{const p=mad(w2(c.j.hip),d3(c.j.tor+90),20.5);return{pl:{p:[p[0],p[1],z*13],d:mad(d3(c.j.tor+180),d3(c.j.tor+90),-.1),n:[0,0,-z]},el:c.L(-6,34,z*50),curl:.3}},
@@ -202,7 +208,7 @@ function from2D(j,P,o,k,t,E,key){const s=j.s,n0=s>0?0:1;
     if(o.wallH===1||(o.wallH===2&&!near)){a.fk=0;a.curl=.02;a.wr[0]=(o.wallH===1?247.5:213)-150-3.2;a.hand={d:[0,1,0],n:[1,0,0]}}
     if(o.wrOn){const kk=w2(j.L1.knee);a={el:a.el,wr:[kk[0]-(o.wrOn>1?21:17),kk[1]+(o.wrOn>1?12:16),z*(o.wrOn>1?13:15)],curl:.55,hand:{d:[1,-.1,-z*.15],n:[0,-1,0]}}}
     a.near=z;q.arm[i]=a;
-    if(M[key]){const m=M[key](z,{q,j,k,L,LP,HD,a,A,sd});if(m){Object.assign(a,m);if(m.gr||m.pl){a.dS=dS}}}
+    if(M[key]){const m=M[key](z,{q,j,k,L,LP,HD,a,A,sd,P});if(m){Object.assign(a,m);if(m.gr||m.pl){a.dS=dS}}}
     if(!a.pl&&!a.gr&&a.curl>=.95&&key!=='scapret')a.r=1.5;
     const lz=!near&&o.lz2||o.lz||[13,14],G=near?j.L1:j.L2,fa=G.fa,sp=(o.splay??.1)*z,ff=norm(add(d3(fa),mul(Zp,sp*(Math.abs(Math.cos(fa*D))+.15))));
     const g={kn:w2(G.knee,z*val(lz[0],k)),an:w2(G.an,z*val(lz[1],k)),foot:ff};
