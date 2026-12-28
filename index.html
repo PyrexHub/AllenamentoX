@@ -267,6 +267,10 @@ button:active,.lbtn:active,.slot:active{transform:scale(.96)}
 /* figure 3D */
 .c3w{position:relative}
 .sb .xx{position:relative;z-index:3}
+@media(max-width:374px){.stage .vh{left:12px;transform:none}}
+.fgw{position:relative}
+.yt{position:absolute;z-index:2;right:16px;top:12px;width:48px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:rgba(20,23,27,.72);-webkit-tap-highlight-color:transparent}.yt svg{width:28px;height:20px}.yt:active{transform:scale(.92)}
+.sb .yt{right:0;top:62px}
 canvas.c3{display:block;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 93%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent) intersect,linear-gradient(#000 93%,transparent)}
 .sb .c3w canvas.c3{width:100%;height:min(94vw,42vh);background:radial-gradient(60% 55% at 50% 42%,rgba(110,140,185,.2),transparent 75%)}
 .stage.d3{min-height:min(48vh,440px)}.stage.d3.rs{min-height:min(26vh,230px)}
@@ -812,6 +816,21 @@ const HX={
 };
 Object.assign(EX,HX);
 
+/* video di esecuzione su YouTube: 'id' = canale TylerPath, 'id Canale' = altro canale dove lui non ha quell'esercizio */
+const YT={legext:'fj80Tj0Lrho',legext1:'OWzx3veA0t0',legpress:'9SbRq-KmGsg',legpress2:'1tmd1sRjOiU',calfpress:'dhRz1Ns60Zg PureGym',
+ legcurl:'y7SKfM6Hmiw',legcurlsit:'eKGgmvTVHDg',hyper:'upxW1WlptUE',abd:'0XmcbGVSD4g',add:'ktLkqP1upq0',
+ calfsit:'FsqE-g1C5fk',hipthrust:'mxK9811toZM',curlez:'6Fa2Y5dUQ2s',hammer:'HTtd5uMFVz8',conc:'SfUrB2pkPGQ',
+ push:'DofcfjlgOTs',revpush:'o2HRy4ay4rE Testosterone Nation',chest:'ogj1igwlc9I',row:'FVyVvApcyZY',lat:'AoFkjETM8Gs',
+ leglift:'PkLYH3uRtSs',crunch:'zWNDOXylhrw',twist:'GqVIYynuQy4',vacuum:'cub3xhJXsAA wikiHow',bike:'NwwDBARCGgo PureGym',
+ walk:'5lL1nTzh8CU',pend:'zY5nq68IxwA University Orthopedics',scapret:'b1snr_g3MZY Medbridge',extrot:'_UvmPNGtlPM AskDoctorJo',pullap:'bYsgk9SrJ48 Hinge Health',
+ wallpush:'ILNQF20c1dU MYo Lab',armcirc:'UVMEnIaY8aU Sworkit',legswing:'difYoBtZi2s PureGym',kneehug:'NfV34rPtMnw 24Life',squat:'l83R5PblSMA PureGym',
+ bridge:'XLXGydU5DdU Bupa Health',calfst:'_OewEscCsbo',catcow:'1Y0YjXS9sKI Hinge Health',deadbug:'GbSC02oU3To Hinge Health',birddog:'DLpSHHZY-tI Sport Science Rehab',
+ cablefly:'M97ra0UR-40',pushinc:'yAbg3_pJKvw PureGym',floorpress:'T0Y3OBF1bNI PureGym',gsquat:'gCESNsDsbqk BuiltLean',bulg:'1lVz0-j_yoA',
+ wallsit:'cWTZ8Am1Ee0 Medbridge',calf1:'Ovzq9hlKOSk Rehab My Patient',sidelegs:'-rDiQXjeXO0 [P]rehab',rdl:'cjRSNsvqpd8',hipthr1:'29OfN4ztW_g J2FIT',
+ slcurl:'cWSsWpuxmYM Nick Brattain',squeezebr:'y6kquy65vnc E3 Rehab',calfsit5:'71lLP3aglGQ Testosterone Nation',curl5:'VC-1LJvgv2o',hammer5:'isqVrDt0-uE',
+ kick:'MlI2HzCzjv8',skull:'YUTJAt0vIGY',pushbar:'vKIZ9hKzqcI',row1:'CDoeZTq8EPw',pullup:'rTYkHGyGV7Y'};
+const ytHTML=k=>{if(!YT[k])return'';const id=YT[k].slice(0,11),ch=YT[k].slice(12)||'TylerPath';return`<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="Video di ${ch} su YouTube: ${EX[k].n}"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#f03"/><path d="M11.3 5.7v8.6l7.4-4.3z" fill="#fff"/></svg></a>`};
+
 const TRL=new Map();
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function scene(key,t,glw,fixed,mode){
@@ -1065,7 +1084,7 @@ function vPlay(){
   const btns=rest?`<button class="b2" id="plus">+15 s</button><button class="${run.over?'b1 go':'b3'}" id="skipr">Prosegui</button>`
     :`<button class="b2" id="skip">Salta</button><button class="b1" id="ok">Serie fatta</button>`;
   return`<div class="play"><div class="top"><button class="xx" id="x" aria-label="Esci">×</button><div class="seg">${segs}</div></div>
-  <div class="stage${rest?' rs':''}${on3()?' d3':''}">${figHTML(s.e,{mode:pe?'e':'c',ctl:1})}</div>
+  <div class="stage${rest?' rs':''}${on3()?' d3':''}">${figHTML(s.e,{mode:pe?'e':'c',ctl:1})}${ytHTML(s.e)}</div>
   ${rest?`<div class="pb rest"><div class="ring ${run.over?'done':''}" role="timer" aria-live="off"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="53"/><circle class="rp" id="rp" cx="60" cy="60" r="53" style="stroke-dashoffset:${f1(RC*(1-restF()))}"/></svg><div class="rin"><span id="bn">${fmtS(num)}</span><small>${run.over?'Recupero finito':'recupero'}</small></div></div>`
   :`<div class="pb"><span class="big ${String(num).length>3?'long':''}" id="bn">${num}</span>
   <p class="lbl">${s.u?s.u:'ripetizioni'}</p>`}
@@ -1082,9 +1101,9 @@ const RC=2*Math.PI*53,fmtS=n=>n>=60?`${Math.floor(n/60)}:${String(n%60).padStart
 function musHTML(x){return(x.m||[]).map(m=>`<span class="mch">${MN[m]}</span>`).join('')+(x.m2||[]).map(m=>`<span class="mch s">${MN[m]}</span>`).join('')}
 function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
-  return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button>${figHTML(sheet,{mode:e?'e':'c',ctl:1})}<h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
+  return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><div class="fgw">${figHTML(sheet,{mode:e?'e':'c',ctl:1})}${ytHTML(sheet)}</div><h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
 
-const APP_V='25';
+const APP_V='26';
 document.documentElement.style.setProperty('--mini',`url(mini.webp?v=${APP_V})`);
 let aggiorno=false;
 async function updateApp(){
@@ -1457,6 +1476,7 @@ app.addEventListener('click',e=>{
     case'home':run=null;store.set('run',null);tab='today';pick=null;anim={page:0};draw();toTop();break;
   }
 });
+app.addEventListener('click',e=>{if(e.target.closest('.yt')&&!navigator.onLine){e.preventDefault();toast('Per i video serve internet')}});
 app.addEventListener('click',e=>{if(e.target.id==='sh')closeSheet(()=>{sheet=null});if(e.target.id==='ksh')closeSheet(()=>{salta=false});if(e.target.id==='nsh')closeSheet(()=>{nuovo=null});if(e.target.id==='psh')closeSheet(()=>{photoSheet=null;confirmPh=false})});
 app.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.photo&&t.files&&t.files[0]){savePhoto(t.dataset.photo,t.files[0]);return}
