@@ -21,9 +21,10 @@ Se il telefono non regge il 3D, l'app usa da sola le figure semplici.
 ## Notifica delle 22
 
 La invia ogni sera `.github/workflows/notifica.yml` (script in `push/invia.js`).
+GitHub avvia le esecuzioni programmate con ore di ritardo, quindi si parte dal pomeriggio e lo script aspetta le 22 italiane. Oltre le 23:30 non invia.
 Servono due secret del repository (Settings → Secrets and variables → Actions):
 
 - `VAPID_PRIVATE_KEY`: la chiave privata delle notifiche
 - `PUSH_SUBSCRIPTION`: il codice che l'app mostra in Impostazioni dopo aver attivato la notifica
 
-Per una prova immediata: Actions → Notifica serale → Run workflow.
+Per una prova immediata: Actions → Notifica serale → Run workflow. Con "Solo controllo" non invia niente.

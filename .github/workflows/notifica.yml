@@ -2,11 +2,15 @@ name: Notifica serale
 
 on:
   schedule:
-    # 20:00 e 21:00 UTC = 22:00 in Italia con ora legale e con ora solare.
-    # Lo script invia solo una delle due. GitHub può ritardare l'avvio di qualche minuto.
-    - cron: '0 20 * * *'
-    - cron: '0 21 * * *'
+    # GitHub avvia le esecuzioni programmate anche con molte ore di ritardo: si parte dal pomeriggio
+    # e lo script aspetta le 22 italiane. Piu' orari = piu' tentativi, ma la notifica e' una sola.
+    - cron: '37 12,14,16,18 * * *'
   workflow_dispatch: # pulsante "Run workflow" per una prova immediata
+    inputs:
+      prova:
+        description: Solo controllo, senza inviare la notifica
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,6 +19,7 @@ permissions:
 jobs:
   invia:
     runs-on: ubuntu-latest
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,12 +28,25 @@ jobs:
       - name: Installa web-push
         working-directory: push
         run: npm install --no-save --no-audit --no-fund web-push@3
-      - name: Invia la notifica
+      - name: Aspetta le 22 e invia la notifica
+        id: invio
         run: node push/invia.js
         env:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
-          SCHEDULE: ${{ github.event.schedule }}
+          EVENTO: ${{ github.event_name }}
+          PROVA: ${{ inputs.prova }}
+          GH_TOKEN: ${{ github.token }}
+      # Segna che oggi e' gia' partita, per non mandarne due.
+      - name: Segna la notifica di oggi
+        if: steps.invio.outputs.giorno
+        run: date > inviata.txt
+      - uses: actions/upload-artifact@v4
+        if: steps.invio.outputs.giorno
+        with:
+          name: inviata-${{ steps.invio.outputs.giorno }}
+          path: inviata.txt
+          retention-days: 2
       # GitHub sospende le esecuzioni programmate dopo 60 giorni senza modifiche al repository:
       # questa chiamata le tiene attive.
       - name: Tieni attiva la notifica
