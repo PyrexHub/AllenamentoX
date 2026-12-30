@@ -930,7 +930,7 @@ const W={
   {e:'vacuum',s:Array(10).fill('5–15'),u:'secondi di tenuta',rest:60,no:'Parti da 5 s e sali piano fino a 10–15 s'}]}
 };
 const ABS=[{e:'leglift',r:'12–15'},{e:'crunch',r:'12–15'},{e:'twist',r:'15–20',side:'per lato',no:'Senza peso se la spalla dà fastidio, massimo disco da 5 kg'}];
-const SCHED={1:'A',2:'BR',4:'B',5:'BU'};
+const GIRO=['A','BR','B','BU'];
 const LOC=k=>S.loc==='home'&&W['H'+k]?'H'+k:k;
 const WK=[['RC','Cardio'],['RS','Spalle'],['RG','Gambe'],['RK','Core']],WREC={A:['RC','RS','RG'],B:['RC','RS','RG'],BR:['RC','RS','RK'],BU:['RC','RS','RK'],AB:['RK'],VAC:[]};
 const DAYS=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
@@ -975,7 +975,22 @@ function build(key){const w=W[key],st=[];let b=0;
 function riposi(st,k){st.forEach((s,i)=>{const n=st[i+1];if(!n)s.rest=0;else if(s.giro)s.rest=n.giro&&n.set===s.set?10:90;else if(!s.rest)s.rest=W[k]?.wu?15:S.re});return st}
 const mins=key=>{const st=build(key),w=W[key];if(w.wu)return Math.max(1,Math.round(w.it.reduce((a,it)=>a+it.s.length*((it.d||35)*(it.side?2:1)+15),0)/60/(key==='RC'?2:1)));return Math.max(1,Math.round((st.reduce((a,s)=>a+(s.e==='vacuum'?15:40)+s.rest,0)+(key==='VAC'||key==='AB'?0:420))/60))};
 const setsTxt=it=>{const s=it.s;if(it.w)return`1×${s[0]} + ${s.length-1}×${s[1]}`;if(it.u)return s.length===1?`${s[0]} ${it.us||'s'}`:`${s.length} da ${s[0]} ${it.us||'s'}`;if(s.every(x=>x===s[0]))return`${s.length}×${s[0]}`;return s.join('-')};
-const todayKey=()=>{const k=SCHED[new Date().getDay()];return k==='BU'&&!S.physio?'AB':(k||'VAC')};
+/* Seduta di oggi: segue l'ultimo allenamento fatto, non il giorno della settimana.
+   Conta chi ha almeno meta' delle serie. Senza ok del fisio il circuito addome del giorno dopo Gambe B vale come Busto.
+   Riposo: allenamento gia' fatto oggi, due giorni di fila, oppure quattro giorni negli ultimi sei. */
+const giorno=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+function piano(){const F=[];
+  for(const h of [...hist].sort((a,b)=>a.d-b.d)){if(h.q&&h.s<h.q/2)continue;let k=String(h.k).replace(/^H/,'');const u=F[F.length-1],g=giorno(h.d);
+    if(k==='AB'&&!S.physio&&u&&u.k==='B'&&g>u.g)k='BU';
+    if(GIRO.includes(k))F.push({k,g,n:h.k==='AB'?'Addome':W[k].n})}
+  const u=F[F.length-1],oggi=giorno(Date.now()),gg=new Set(F.map(x=>x.g)),next=u?GIRO[(GIRO.indexOf(u.k)+1)%4]:'A';let n6=0;for(let i=1;i<=6;i++)n6+=gg.has(oggi-i);
+  return{u,next,oggi,stop:gg.has(oggi)?'fatto':gg.has(oggi-1)&&gg.has(oggi-2)?'due':n6>=4?'quattro':''}}
+const vero=k=>k==='BU'&&!S.physio?'AB':k;
+const todayKey=()=>{const p=piano();return p.stop?'VAC':vero(p.next)};
+function pianoTxt(p){const q=p.u?p.oggi-p.u.g:0,quando=q<=0?'oggi':q===1?'ieri':q<7?DAYS[(new Date().getDay()-q+7)%7].toLowerCase():`${q} giorni fa`,nx=`<b>${W[vero(p.next)].n}</b>`;
+  if(!p.u)return`Si parte da ${nx}. Poi ogni volta ti propongo la seduta che viene dopo l'ultima fatta.`;
+  const ul=`Ultimo allenamento: ${p.u.n}, ${quando}.`;
+  return p.stop==='fatto'?`Fatto oggi: ${p.u.n}. La prossima seduta è ${nx}.`:p.stop?`${ul} ${p.stop==='due'?'Sono due giorni di fila':'Sono quattro allenamenti in una settimana'}: oggi recupera. La prossima seduta è ${nx}.`:`${ul} Oggi c'è ${nx}.`}
 const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
 const save=()=>store.set('run',run),saveS=()=>store.set('sosp',sosp);
 const toTop=()=>{const e=document.getElementById('scr');if(e)e.scrollTop=0};
@@ -1010,14 +1025,14 @@ const miniPos=e=>{const i=MINI.indexOf(e);return i<0?'background-image:none':`ba
 function rowHTML(e,right,sm){return`<li><button class="row" data-ex="${e}">${on3()?`<span class="th mini" style="${miniPos(e)}"></span>`:`<svg class="th" viewBox="30 40 250 250" data-fit="1" data-still="${e}"></svg>`}<span class="nm">${EX[e].n}${sm?`<small>${sm}</small>`:''}</span><b>${right}</b></button></li>`}
 function vToday(){
   if(pick==='R')return vWarm();
-  const dk=SCHED[new Date().getDay()],base=pick||todayKey(),key=LOC(base),w=W[key];
+  const pn=piano(),dk=pn.stop?'':pn.next,base=pick||todayKey(),key=LOC(base),w=W[key];
   const locked=w.ph&&!S.physio,its=itOf(w),first=its[0]?.e||'leglift';
   const week=hist.filter(h=>h.d>=weekStart()&&h.k!=='VAC'&&h.k!=='AB'&&!W[h.k]?.wu).length;
   let list=its.map(it=>rowHTML(it.e,setsTxt(it)+(it.side?`<br><small class="mute">${it.side}</small>`:''),it.no)).join('');
   if(w.abs)list+=`<li><h3>Circuito addome · 3 giri, 90 s tra un giro e l'altro</h3></li>`+ABS.map(a=>rowHTML(a.e,a.r+(a.side?`<br><small class="mute">${a.side}</small>`:''),a.no)).join('');
-  const eye=pick&&pick!==todayKey()?`${DAYS[new Date().getDay()]} · seduta scelta da te`:`${DAYS[new Date().getDay()]} · ${dk?'seduta di oggi':'giorno di riposo'}`;
+  const eye=pick&&pick!==todayKey()?`${DAYS[new Date().getDay()]} · seduta scelta da te`:`${DAYS[new Date().getDay()]} · ${dk?'seduta di oggi':pn.stop==='fatto'?'allenamento fatto':'giorno di riposo'}`;
   const locSeg=`<div class="wseg loc" role="group" aria-label="Dove ti alleni"><button data-loc="gym" class="${S.loc!=='home'?'on':''}">Palestra</button><button data-loc="home" class="${S.loc==='home'?'on':''}">Casa</button></div>`;
-  return`<div class="w">${sospCard()}<p class="eye">${eye}</p>${locSeg}${sleepCard()}${moodCard()}
+  return`<div class="w">${sospCard()}<p class="eye">${eye}</p><p class="note" id="piano" style="margin:-4px 0 16px;line-height:1.45">${pianoTxt(pn)}</p>${locSeg}${sleepCard()}${moodCard()}
   <section class="hero"><div class="num"><span class="big">${mins(key)}</span><span class="unit">minuti</span></div>${figHTML(first,{cls:'fig'})}</section>
   <h1 class="t1">${w.n}</h1><p class="sub">${w.sub}</p>
   ${dk==='BU'&&!S.physio&&!pick?`<p class="warn">Il busto leggero resta bloccato finché il fisioterapista non ti dà l'ok. Oggi fai solo il circuito addome. Quando hai il via libera attivalo in Impostazioni.</p>`:''}
@@ -1103,7 +1118,7 @@ function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><div class="fgw">${figHTML(sheet,{mode:e?'e':'c',ctl:1})}${ytHTML(sheet)}</div><h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
 
-const APP_V='26';
+const APP_V='27';
 document.documentElement.style.setProperty('--mini',`url(mini.webp?v=${APP_V})`);
 let aggiorno=false;
 async function updateApp(){
@@ -1357,6 +1372,9 @@ function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)
 function beep(f=880,d=.3){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 let wl;async function wake(){try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run&&run.ph!=='done')wake()});
+/* app riaperta in un giorno nuovo: rifa' la proposta di oggi */
+let gVisto=0;document.addEventListener('visibilitychange',()=>{const g=giorno(Date.now());if(document.visibilityState!=='visible'){gVisto=g;return}
+  if(gVisto&&g!==gVisto&&!run){gVisto=g;pick=null;if(tab==='today'&&!sheet)draw()}});
 function start(key){unlock();wake();run={k:key,n:W[key].wu?'Riscaldamento '+W[key].n.toLowerCase():W[key].n,steps:build(key),i:0,ph:'work',sets:0,t0:Date.now()};save();anim={page:0};draw();toTop()}
 /* ---------- macchinario occupato: l'esercizio si sposta piu' avanti e torna da solo ---------- */
 /* fine del blocco che parte da i: le serie rimaste dello stesso esercizio, o tutto il circuito */
