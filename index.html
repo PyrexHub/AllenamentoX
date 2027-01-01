@@ -975,22 +975,25 @@ function build(key){const w=W[key],st=[];let b=0;
 function riposi(st,k){st.forEach((s,i)=>{const n=st[i+1];if(!n)s.rest=0;else if(s.giro)s.rest=n.giro&&n.set===s.set?10:90;else if(!s.rest)s.rest=W[k]?.wu?15:S.re});return st}
 const mins=key=>{const st=build(key),w=W[key];if(w.wu)return Math.max(1,Math.round(w.it.reduce((a,it)=>a+it.s.length*((it.d||35)*(it.side?2:1)+15),0)/60/(key==='RC'?2:1)));return Math.max(1,Math.round((st.reduce((a,s)=>a+(s.e==='vacuum'?15:40)+s.rest,0)+(key==='VAC'||key==='AB'?0:420))/60))};
 const setsTxt=it=>{const s=it.s;if(it.w)return`1×${s[0]} + ${s.length-1}×${s[1]}`;if(it.u)return s.length===1?`${s[0]} ${it.us||'s'}`:`${s.length} da ${s[0]} ${it.us||'s'}`;if(s.every(x=>x===s[0]))return`${s.length}×${s[0]}`;return s.join('-')};
-/* Seduta di oggi: segue l'ultimo allenamento fatto, non il giorno della settimana.
-   Conta chi ha almeno meta' delle serie. Senza ok del fisio il circuito addome del giorno dopo Gambe B vale come Busto.
-   Riposo: allenamento gia' fatto oggi, due giorni di fila, oppure quattro giorni negli ultimi sei. */
+/* Seduta di oggi: segue l'ultimo allenamento fatto, non il giorno della settimana. Conta tutto quello che ha almeno
+   una serie, anche se chiuso prima o lasciato in pausa; h.e = giorno in cui e' stato ripreso e chiuso.
+   Senza ok del fisio il circuito addome del giorno dopo Gambe B vale come Busto.
+   Riposo: allenamento gia' fatto oggi, due giorni di fila, oppure quattro giorni negli ultimi sei (qui solo da meta' serie in su). */
 const giorno=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
-function piano(){const F=[];
-  for(const h of [...hist].sort((a,b)=>a.d-b.d)){if(h.q&&h.s<h.q/2)continue;let k=String(h.k).replace(/^H/,'');const u=F[F.length-1],g=giorno(h.d);
+function piano(){const F=[],L=hist.filter(h=>!(sosp&&sosp.sets>0&&h.d===sosp.t0)).map(h=>({k:h.k,t:h.e||h.d,s:h.s,q:h.q,p:h.p}));
+  if(sosp&&sosp.sets>0)L.push({k:sosp.k,t:sosp.pa||sosp.t0,s:sosp.sets,q:sosp.steps.length,p:0,pausa:1});
+  for(const h of L.sort((a,b)=>a.t-b.t)){if(!(h.s>0))continue;let k=String(h.k).replace(/^H/,'');const u=F[F.length-1],g=giorno(h.t);
     if(k==='AB'&&!S.physio&&u&&u.k==='B'&&g>u.g)k='BU';
-    if(GIRO.includes(k))F.push({k,g,n:h.k==='AB'?'Addome':W[k].n})}
-  const u=F[F.length-1],oggi=giorno(Date.now()),gg=new Set(F.map(x=>x.g)),next=u?GIRO[(GIRO.indexOf(u.k)+1)%4]:'A';let n6=0;for(let i=1;i<=6;i++)n6+=gg.has(oggi-i);
-  return{u,next,oggi,stop:gg.has(oggi)?'fatto':gg.has(oggi-1)&&gg.has(oggi-2)?'due':n6>=4?'quattro':''}}
+    if(GIRO.includes(k))F.push({k,g,n:h.k==='AB'?'Addome':W[k].n,pausa:h.pausa,parz:h.q&&h.p!=null?`${h.s} serie su ${h.q}`:'',vale:!h.q||h.s>=h.q/2})}
+  const u=F[F.length-1],oggi=giorno(Date.now()),gg=new Set(F.filter(x=>x.vale).map(x=>x.g)),next=u?GIRO[(GIRO.indexOf(u.k)+1)%4]:'A';let n6=0;for(let i=1;i<=6;i++)n6+=gg.has(oggi-i);
+  return{u,next,oggi,stop:u&&u.g===oggi?(u.pausa?'pausa':'fatto'):gg.has(oggi-1)&&gg.has(oggi-2)?'due':n6>=4?'quattro':''}}
 const vero=k=>k==='BU'&&!S.physio?'AB':k;
 const todayKey=()=>{const p=piano();return p.stop?'VAC':vero(p.next)};
 function pianoTxt(p){const q=p.u?p.oggi-p.u.g:0,quando=q<=0?'oggi':q===1?'ieri':q<7?DAYS[(new Date().getDay()-q+7)%7].toLowerCase():`${q} giorni fa`,nx=`<b>${W[vero(p.next)].n}</b>`;
   if(!p.u)return`Si parte da ${nx}. Poi ogni volta ti propongo la seduta che viene dopo l'ultima fatta.`;
-  const ul=`Ultimo allenamento: ${p.u.n}, ${quando}.`;
-  return p.stop==='fatto'?`Fatto oggi: ${p.u.n}. La prossima seduta è ${nx}.`:p.stop?`${ul} ${p.stop==='due'?'Sono due giorni di fila':'Sono quattro allenamenti in una settimana'}: oggi recupera. La prossima seduta è ${nx}.`:`${ul} Oggi c'è ${nx}.`}
+  const pz=p.u.pausa?` (in pausa, ${p.u.parz})`:p.u.parz?` (${p.u.parz})`:'',ul=`Ultimo allenamento: ${p.u.n}, ${quando}${pz}.`;
+  if(p.stop==='pausa')return`${p.u.n} è in pausa (${p.u.parz}): puoi riprenderla qui sopra. La prossima seduta è ${nx}.`;
+  return p.stop==='fatto'?`Fatto oggi: ${p.u.n}${pz}. La prossima seduta è ${nx}.`:p.stop?`${ul} ${p.stop==='due'?'Sono due giorni di fila':'Sono quattro allenamenti in una settimana'}: oggi recupera. La prossima seduta è ${nx}.`:`${ul} Oggi c'è ${nx}.`}
 const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
 const save=()=>store.set('run',run),saveS=()=>store.set('sosp',sosp);
 const toTop=()=>{const e=document.getElementById('scr');if(e)e.scrollTop=0};
@@ -1030,7 +1033,7 @@ function vToday(){
   const week=hist.filter(h=>h.d>=weekStart()&&h.k!=='VAC'&&h.k!=='AB'&&!W[h.k]?.wu).length;
   let list=its.map(it=>rowHTML(it.e,setsTxt(it)+(it.side?`<br><small class="mute">${it.side}</small>`:''),it.no)).join('');
   if(w.abs)list+=`<li><h3>Circuito addome · 3 giri, 90 s tra un giro e l'altro</h3></li>`+ABS.map(a=>rowHTML(a.e,a.r+(a.side?`<br><small class="mute">${a.side}</small>`:''),a.no)).join('');
-  const eye=pick&&pick!==todayKey()?`${DAYS[new Date().getDay()]} · seduta scelta da te`:`${DAYS[new Date().getDay()]} · ${dk?'seduta di oggi':pn.stop==='fatto'?'allenamento fatto':'giorno di riposo'}`;
+  const eye=pick&&pick!==todayKey()?`${DAYS[new Date().getDay()]} · seduta scelta da te`:`${DAYS[new Date().getDay()]} · ${dk?'seduta di oggi':pn.stop==='fatto'?'allenamento fatto':pn.stop==='pausa'?'allenamento in pausa':'giorno di riposo'}`;
   const locSeg=`<div class="wseg loc" role="group" aria-label="Dove ti alleni"><button data-loc="gym" class="${S.loc!=='home'?'on':''}">Palestra</button><button data-loc="home" class="${S.loc==='home'?'on':''}">Casa</button></div>`;
   return`<div class="w">${sospCard()}<p class="eye">${eye}</p><p class="note" id="piano" style="margin:-4px 0 16px;line-height:1.45">${pianoTxt(pn)}</p>${locSeg}${sleepCard()}${moodCard()}
   <section class="hero"><div class="num"><span class="big">${mins(key)}</span><span class="unit">minuti</span></div>${figHTML(first,{cls:'fig'})}</section>
@@ -1118,7 +1121,7 @@ function sheetHTML(){if(!sheet)return'';const x=EX[sheet],e=emode==='e'&&x.err;
   const tg=x.err?`<div class="emode" role="group" aria-label="Esecuzione"><button data-emode="c" class="${e?'':'on'}">✓ Corretto</button><button data-emode="e" class="${e?'on':''}">✗ Errore comune</button></div>`:'';
   return`<div class="sheet" id="sh"><div class="sb"><button class="xx" id="shx" aria-label="Chiudi">×</button><div class="fgw">${figHTML(sheet,{mode:e?'e':'c',ctl:1})}${ytHTML(sheet)}</div><h2>${x.n}</h2><div class="mrow">${musHTML(x)}</div>${tg}<p class="${e?'etxt':''}">${e?x.err.txt:x.cue}</p>${x.fx&&!e?`<h3 class="fxh">Su cosa concentrarti</h3><ul class="fx">${x.fx.map(f=>`<li>${f}</li>`).join('')}</ul>`:''}</div></div>`}
 
-const APP_V='27';
+const APP_V='28';
 document.documentElement.style.setProperty('--mini',`url(mini.webp?v=${APP_V})`);
 let aggiorno=false;
 async function updateApp(){
@@ -1401,7 +1404,7 @@ function advance(rest){if(run.i>=run.steps.length-1){finish();return}
 const durM=r=>Math.max(1,Math.round((r.t1-r.t0-(r.off||0))/60000));
 /* q: serie previste, p: da quale riprendere se non e' finito. Se era ripreso dallo storico aggiorna quella riga (stessa data) */
 function archivia(r,p){if(!(r.sets>0))return;const q=r.steps.length;hist=hist.filter(h=>h.d!==r.t0);
-  hist.push({d:r.t0,k:r.k,n:r.n,m:durM(r),s:r.sets,...(r.x?{x:r.x}:{}),q,...(p<q?{p,...(r.steps.some((s,j)=>s.j!==j)?{o:r.steps.map(s=>s.j)}:{})}:{})});hist.sort((a,b)=>a.d-b.d);store.set('hist',hist)}
+  hist.push({d:r.t0,...(r.t1&&giorno(r.t1)!==giorno(r.t0)?{e:r.t1}:{}),k:r.k,n:r.n,m:durM(r),s:r.sets,...(r.x?{x:r.x}:{}),q,...(p<q?{p,...(r.steps.some((s,j)=>s.j!==j)?{o:r.steps.map(s=>s.j)}:{})}:{})});hist.sort((a,b)=>a.d-b.d);store.set('hist',hist)}
 const posR=r=>r.ph==='rest'?r.i+1:r.i;
 function finish(p){run.t1=Date.now();run.ph='done';anim={page:0};archivia(run,p);save();draw();try{wl?.release()}catch(e){}}
 /* uscita con ripresa: l'allenamento resta da parte (sosp) finche' non lo riprendi o lo chiudi; il tempo di pausa non conta */

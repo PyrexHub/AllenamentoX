@@ -1,5 +1,5 @@
 // Cambia VERSION a ogni modifica dell'app per aggiornare la copia offline.
-const VERSION = 'v27';
+const VERSION = 'v28';
 const CACHE = 'allenamento-' + VERSION;
 const FILES = [
   'manifest.webmanifest',
